@@ -7,7 +7,7 @@
 #                        [--adapter PATH] [--snap PATH]
 #
 # env overrides: PORT (default 18080), LOOP_PASSES (default 2), NO_DRAFTS=1,
-#                HOST (default 127.0.0.1), CONTEXT (default 8192),
+#                HOST (default 0.0.0.0, all interfaces), CONTEXT (default 8192),
 #                SESSION (default tf-looped), BIN, ADAPTER, SNAP, LOGDIR.
 set -euo pipefail
 
@@ -18,7 +18,7 @@ usage() {
 PORT=${PORT:-18080}
 PASSES=${LOOP_PASSES:-2}
 NO_DRAFTS=${NO_DRAFTS:-0}
-HOST=${HOST:-127.0.0.1}
+HOST=${HOST:-0.0.0.0}
 CONTEXT=${CONTEXT:-8192}
 SESSION=${SESSION:-tf-looped}
 BIN=${BIN:-$HOME/tf-setup/releases/v0.2/tensorfold-native}
@@ -118,6 +118,7 @@ for i in $(seq 1 360); do
   if curl -sf -m 2 "http://${URL_HOST}:${PORT}/v1/models" >/dev/null; then
     echo "ready $(date +%T)"
     echo "URL: http://${URL_HOST}:${PORT}/v1"
+    [ "$URL_HOST" = 127.0.0.1 ] && echo "LAN: http://$(hostname).local:${PORT}/v1"
     echo "stop with: stop_looped.sh --session $SESSION"
     exit 0
   fi
