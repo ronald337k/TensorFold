@@ -208,7 +208,8 @@ Same 4 greedy prompts as the earlier run (sky, first ten primes, fib function, R
 | v0.1 | `486a441ca69a08da5210454be9fc5474f32105c3` (tag `looped-adapter-v0.1` = `268107a3…`) | f38491ee6 | the adapter, shared-expert fix; drafts refused. Verified on the Spark (T=1 identity, coherent T=2). |
 | v0.2 | `98f9ba4493abf638d5232846eff93898e09deb9b` (tag `looped-adapter-v0.2` = `fdcfe737…`) | v0.1 | MTP drafts with the adapter. Verified on the Spark 2026-12-02: all identity pairs PASS. |
 | v0.3 | `3336799bfa6a36519852bdc9f78917a888fefe83` (tag `looped-adapter-v0.3` = `0e52508d…`) | v0.2 | Start/stop scripts, Spark test kit and notes in-tree. **Engine code is unchanged from v0.2**; reuse `~/tf-setup/releases/v0.2/tensorfold-native`. Listen default was 127.0.0.1. |
-| v0.3.1 | `eb7aa338037545363826dea663ca4dffb6e5a9ca` (tag `looped-adapter-v0.3.1`) | v0.3 | `start_looped.sh` listens on all interfaces (`0.0.0.0`) by default; the LAN endpoint is `http://<spark-host>:18080/v1`. Engine still unchanged from v0.2; reuse the same binary. The `looped-adapter-v0.3` tag was left in place. |
+| v0.3.1 | `83ea2e4c2fd33ca6459e1c293b901aef42bffeda` (tag `looped-adapter-v0.3.1` = `ba0046ed…`) | v0.3 | `start_looped.sh` listens on all interfaces (`0.0.0.0`) by default; the LAN endpoint is `http://<spark-host>:18080/v1`. Engine still unchanged from v0.2; reuse the same binary. The `looped-adapter-v0.3` tag was left in place. The commit hash in an earlier notes draft (`eb7aa338…`) was wrong and is corrected here. |
+| v0.3.2 | tag `looped-adapter-v0.3.2` (this commit) | v0.3.1 | Coding/agent start defaults: context 262144, `--passes` 1, thinking on, official Qwen3.8-Flash-Next sampling, `--max-tokens` 32768, `--instruct-sampling card`, `--greedy` to restore the old temperature-0 / thinking-off behavior. `libtfgrammar.so` (xgrammar v0.2.8) built on the Spark and placed where the v0.2 binary loads it. Engine still unchanged from v0.2. The `looped-adapter-v0.3` and `v0.3.1` tags were left in place. |
 
 Release files: `/workspace/looped/releases/v0.1/`, `v0.2-mtp/`, and `v0.3/` (patches, bundle, SHA256SUMS, scripts, notes). Nothing pushed.
 
@@ -280,15 +281,68 @@ There was no general start/stop pair. `~/tf-setup/runcfg.sh` is a test runner (s
 v0.3 adds `tools/looped/start_looped.sh` and `stop_looped.sh` (also `~/tf-setup/` on the Spark):
 
 ```
-start_looped.sh                  # T=2, MTP on, port 18080, listen on all interfaces, tmux session tf-looped
-start_looped.sh --passes 1
+start_looped.sh                  # T=1, MTP on, context 262144, thinking on, official sampling, port 18080, all interfaces
+start_looped.sh --passes 2
+start_looped.sh --greedy         # old identity-run behavior: temperature 0, thinking off
 start_looped.sh --passes 3 --port 18081
 start_looped.sh --no-drafts
+start_looped.sh --temperature 0.6 --max-tokens 65536
 stop_looped.sh
 stop_looped.sh --session tf-looped
 ```
 
-Defaults match the passing v0.2 run, except the bind address: the v0.2 binary, the MLX 4-bit MTP snapshot, `--loop-adapter ~/models/looped-adapter/ckpt_final.safetensors --loop-passes 2`, MTP on, `--host 0.0.0.0` (all interfaces), `--context 8192 --temperature 0 --no-thinking --prompt-cache-gib 0 --no-update-check`. The server is reachable at `http://<spark-host>:18080/v1` (and `http://127.0.0.1:18080/v1` on the box itself). Env or flags override `PORT`, `LOOP_PASSES`, `NO_DRAFTS`, `HOST`, `CONTEXT`, `SESSION`, `BIN`, `ADAPTER`, `SNAP`. Logs go to `~/tf-setup/logs/<session>.log`.
+v0.3.2 defaults (for coding/agent work): the v0.2 binary, the MLX 4-bit MTP snapshot, `--loop-adapter ~/models/looped-adapter/ckpt_final.safetensors --loop-passes 1`, MTP on, `--host 0.0.0.0` (all interfaces), `--context 262144 --max-tokens 32768 --thinking --instruct-sampling card --prompt-cache-gib 0 --no-update-check`. Thinking-on sampling is taken from the snapshot's `generation_config.json` (temperature 1.0, top_p 0.95, top_k 20). The script does **not** also pass `--temperature 1.0` on the CLI: serve flags overlay `--instruct-sampling card`, which would force 1.0 on thinking-off chats and defeat the instruct set (0.7 / 0.8 / 20). `--greedy` restores the v0.3/v0.3.1 identity-run flags (`--temperature 0 --no-thinking`). The server is reachable at `http://<spark-host>:18080/v1` (and `http://127.0.0.1:18080/v1` on the box itself). Env or flags override `PORT`, `LOOP_PASSES`, `NO_DRAFTS`, `HOST`, `CONTEXT`, `MAX_TOKENS`, `TEMPERATURE`, `TOP_P`, `TOP_K`, `MIN_P`, `GREEDY`, `THINKING`, `INSTRUCT_SAMPLING`, `SESSION`, `BIN`, `ADAPTER`, `SNAP`. Logs go to `~/tf-setup/logs/<session>.log`.
+
+The client can still override, per request, temperature, top_p, top_k, min_p, presence_penalty, frequency_penalty, max_tokens, thinking (`chat_template_kwargs.enable_thinking` or the OpenAI-style fields), and reasoning_effort. Request fields merge over the server defaults (`server.zig`).
 
 Start refuses if the tmux session exists, the port is in use, the GPU already has a compute process, or the port is 8887. It waits until `/v1/models` answers and prints the local URL and the LAN URL (`http://<spark-host>:18080/v1` on the Spark's default port). Stop sends SIGTERM to only that session's tensorfold process, then SIGKILL after 20s, closes the tmux session, and reports whether the GPU is free. It will not signal a process serving port 8887 or any pid whose command line is not this server.
+
+### Recommended sampling (sources)
+
+Thinking is on by default, which is also what the Qwen3.8-Flash-Next card recommends for agents (lower reasoning effort in multi-turn agentic tasks can increase retries/latency). The older Qwen3 thinking temperature 0.6 is outdated for this card (Strata issue #2306).
+
+| Mode | temperature | top_p | top_k | min_p | presence_penalty | Source |
+|---|---|---|---|---|---|---|
+| Thinking (default) | 1.0 | 0.95 | 20 | 0.0 (omitted in file) | 0.0 (omitted in file) | Spark snapshot `generation_config.json` (rev 2b170fa6): `do_sample` true, temperature 1.0, top_k 20, top_p 0.95. Same values on the official [Qwen/Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next) card and the TensorFold MLX 4-bit repo card. Jason/alesha and Strata BENCHMARK_PROTOCOL use 1.0/0.95/20 for thinking evals. |
+| Instruct / thinking off | 0.7 | 0.80 | 20 | 0.0 | 1.5 | Official Qwen3.8-Flash-Next card instruct set; TensorFold `family_sampling.zig` (`putInstruct`) for `qwen4_exp`. Applied only to thinking-off sampled chats when the server is started with `--instruct-sampling card`. |
+| `--greedy` / Direct coding benches | 0 | — | — | — | — | Previous `start_looped.sh` / v0.2 identity run; Jason/alesha greedy 0.0 for EvalPlus Direct / non-thinking coding benches. |
+
+The running v0.2 Flash Next CUDA server logged: `presence_penalty 1.5 from the model card's instruct set is not served: this engine applies no penalties`. `/v1/models` also reports `penalties: false`. So the instruct set's 0.7/0.8/20 are served for thinking-off chats, but presence_penalty is dropped on this binary. (The Flash Next host backend source sets `penalties = true`; the live CUDA process did not advertise them.)
+
+`tensorfold-native serve --help` on the v0.2 binary (version string `1.3.7`, built from unreleased `f38491ee6` plus the looped patches) accepts `--max-tokens`, `--temperature`, `--top-p`, `--top-k`, `--min-p`, `--thinking` / `--no-thinking`, `--reasoning-effort {low,medium,high,xhigh}`, `--thinking-budget`, `--thinking-reserve`, `--loop-guard`, `--loop-guard-stop`, `--tool-think-close`, `--no-drafts`. There is no `--presence-penalty` CLI flag; presence/frequency come from the request or `--instruct-sampling`. `--instruct-sampling` is parsed (cli.zig) but omitted from the compact usage line, as are `--loop-adapter` and `--loop-passes`. Default `--max-tokens` is 4096, which is why an 18,260-token agent task hit the output limit at 4096 and then 8192.
+
+MTP: sampled decoding uses draft depth 6; greedy uses 8 (`depthFor` / `isSampled` in `cuda_mtp.zig`). The adapter does not refuse sampled MTP in code. Hardware check on this v0.3.2 restart was at T=1 (adapter not loaded, as designed): a temperature-0.8 completion was accepted with no refusal.
+
+### Grammar library (`libtfgrammar.so`)
+
+Official TensorFold release archives (`tensorfold-*-linux-aarch64.tar.gz`, including 1.3.5–1.3.8) ship `lib/libtfgrammar.so`. That library is CPU-only (xgrammar v0.2.8); it is not sm_121-specific. There is no official archive for this exact source snapshot (`git describe` of the base is `v1.3.6-1480-gf38491ee6`; the binary prints `1.3.7`). To match the v0.2 binary's ABI, the library was built on the Spark from the same tree, CPU only, no sudo:
+
+```
+git clone --branch v0.2.8 --recurse-submodules --depth 1 https://github.com/mlc-ai/xgrammar ~/tf-setup/xgrammar
+# clone finished 22:11:54 MST, ~9s
+cd ~/tensorfold-looped
+PATH=$HOME/.local/zig:$PATH zig build grammar -Dxgrammar=$HOME/tf-setup/xgrammar -j6
+# BUILD_EXIT 0 at 22:12:19 MST (~25s)
+```
+
+The loader looks at `exe_dir/../lib/libtfgrammar.so` and `exe_dir/libtfgrammar.so` (not `exe_dir/lib/`). Installed as `~/tf-setup/releases/lib/libtfgrammar.so` and `~/tf-setup/releases/v0.2/libtfgrammar.so`. sha256 `0b444e131859c2ba48d1a56fe43e10691ba6ca4e2ca82d3be67a9fed6d796a4b`. A `response_format: json_object` request after the v0.3.2 restart logged `structured output: xgrammar over 248320 tokens` and returned HTTP 200 (previously HTTP 400 when the library was missing).
+
+### v0.3.2 restart (2026-12-02, America/Denver)
+
+Approved stop then start with the new defaults at T=1, 22:13–22:18 MST. Loaded in 251.6s. Port 8887 was not touched. Startup line:
+
+```
+[tensorfold] serving flash-next at http://0.0.0.0:18080/v1 (sampling: temperature 1.0, top_k 20, top_p 0.95; thinking off: temperature 0.7, top_k 20, top_p 0.8; drafts: MTP + copies, draft KV 536870912 bytes, bf16, per stream at maximum context; context: 262144; loaded in 251.6s)
+[tensorfold] thinking on (the chat template's default): ...
+```
+
+Also: `--loop-passes 1 serves the stock model; .../ckpt_final.safetensors is not loaded`. 3 streams at a 262144-token window. Test requests (thinking off on the request, 22:19 MST):
+
+| Request | Tokens | tok/s | MTP accepted | Notes |
+|---|---|---|---|---|
+| Short chat, "hello" | prompt 22, completion 2, stop | 0.6 (TTFT 1.186s dominates) | 2/2 = 100% | content `hello` |
+| Sampled, temperature 0.8 / top_p 0.95 / top_k 20, Fibonacci function | prompt 35, completion 58, stop | 54.1 | 45/58 = 77.6% (14 rounds, 4.14 tok/round) | MTP accepted sampled decoding; no refusal |
+| `response_format: json_object` | prompt 27, completion 18, stop | 60.9 (first); body `{"name":"Assistant","ok":true}` on a repeat | 13/13 (first); grammar_windows 4, grammar_fills 17 on the repeat | xgrammar loaded; grammar is fixed |
+
+The server was left running in tmux `tf-looped` on `0.0.0.0:18080`.
 
