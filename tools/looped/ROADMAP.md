@@ -34,16 +34,16 @@ T=1 means `--loop-passes 1`, where the adapter isn't loaded and the server is th
 - **Status:** T=1 is the stock path. T=2 is **untested**.
 - **Effort:** included in the v0.4 GPU kit (about 15 min). **Risk:** none to test. If it fails, the fix comes before any T=2 production use.
 
-### v0.5: T=2 speed
+### v0.5: T=2 speed (code in v0.5-rc1, GPU test pending)
 
 **5. CUDA window, shared-window and rollback graphs with the adapter**
 - **What it gives you:** Fewer kernel launches per decode/verify round at T≥2. This should raise T=2+MTP above about 40 tok/s per stream (stock MTP is about 62).
-- **Status:** on at T=1. **Off** at T≥2: the graph keys don't cover the extra slots, so these rounds run eagerly.
+- **Status:** on at T=1. v0.5-rc1: on at T≥2 (keys extended with the extra passes' Keeps and the adapter scratch; `TF_FLASHNEXT_LOOP_GRAPHS=0` turns it off). Host-tested; GPU identity and speed test pending.
 - **Effort:** 1–2 days. **Risk:** medium (graph replay must swap the extra spares too). The identity kit covers it.
 
 **6. `TF_FLASHNEXT_KEEP_LATE` (pending DeltaNet rows) at T≥2**
 - **What it gives you:** Less work per MTP verify round. Accepted rows land in the state late instead of being replayed.
-- **Status:** on at T=1. **Refused** at T≥2.
+- **Status:** on at T=1. v0.5-rc1: on at T≥2 with a log for each extra DeltaNet slot (`TF_FLASHNEXT_LOOP_LATE=0` turns it off). Host-tested; GPU test pending.
 - **Effort:** 1 day. **Risk:** medium (rollback correctness).
 
 ### v0.6: sampling quality for coding

@@ -213,6 +213,7 @@ Same 4 greedy prompts as the earlier run (sky, first ten primes, fib function, R
 
 | v0.4-rc1 | tag `looped-adapter-v0.4-rc1` (release candidate; `v0.4` is tagged only after the Spark GPU kit passes) | v0.3.2 | Prompt cache with the adapter at every T (extra passes' slots in each state), refusal narrowed to `--learn-conversations` at T≥2, `start_looped.sh` cache on / adapter left off at T=1 / `--loop-guard` / `--tool-think-close` / API key file, host tests, `spark_cache_test.sh`. |
 | v0.4 | tag `looped-adapter-v0.4` | v0.4-rc2 | Released 2026-12-03 as the live setup: v0.4-rc binary (built from 2e39a6ba7; later commits change only tools/looped), `start_looped.sh` defaults T=2 + cache on + `--loop-guard` + `--tool-think-close`. The T=2 strict cache-identity gate was **waived by the operator** (see "v0.4 Spark results and the T=2 waiver"). |
+| v0.5-rc1 | tag `looped-adapter-v0.5-rc1` (release candidate; GPU kit `spark_v05_test.sh` not run yet) | v0.4 | T=2 speed: window, shared-window and rollback CUDA graphs with the adapter (`TF_FLASHNEXT_LOOP_GRAPHS`, default on) and pending DeltaNet rows at T≥2 with a log for each extra slot (`TF_FLASHNEXT_LOOP_LATE`, default on). T=1 unchanged. Host tests only. |
 
 Release files: `/workspace/looped/releases/v0.1/`, `v0.2-mtp/`, and `v0.3/` (patches, bundle, SHA256SUMS, scripts, notes). Nothing pushed.
 
@@ -392,3 +393,39 @@ Kit run 2026-12-02/03 (America/Denver) on rc1 (2e39a6ba7), full table in `SPARK_
 - Controls with the cache off at T=2: 8192- vs 4096-row prompt passes are identical, but a pass size leaving a 3-row tail flips conv b turn 1. So T=2 prefill is not bit-invariant to where the prompt is cut, and the cache cuts at its marks. That explains the flips as chunk-variance wobble, but it is **unproven** (no logits comparison yet).
 
 **Waiver:** on 2026-12-03 the operator accepted the T≥2 prompt cache despite this FAIL. `LOOP_PROMPT_CACHE` was created next to the v0.4-rc binary with that note, and he serves T=2 with the cache on (2 streams, 10.24 GiB each at 262144, 7.6 GiB cache; warm turn TTFT 0.28 s vs 3.5 s cold at 2.6k tokens). The logits comparison is in the v0.5 kit.
+
+## T=2 speed (v0.5-rc1): graphs and pending rows with the adapter
+
+Before v0.5, at T≥2 every MTP verify window, shared window (several streams at once) and partial-keep rollback replay ran eagerly. Pending DeltaNet rows (`TF_FLASHNEXT_KEEP_LATE`) were refused, so a partial keep replayed the kept rows over every DeltaNet slot.
+
+**Why the graphs were off.** A graph's key (`cuda_window_graph.zig`) already hashed every slot of the sequence (`pieces(seq)` walks `conv`/`state`/`kc`/... past `linear_n`/`attn_n`), but `Hash.keep` hashed the window's `Keep` as raw bytes. Its `loop` field (the extra passes' Keeps) went in as a slice pointer, not as contents. The extra slots' spare end states (`state_out`, swapped by `Extra.settle`) and their saved rows could therefore change without the key changing, and a replay would write a stale spare. The adapter's own scratch (`Loop.scratch`) was not in the key either, and `Scratch.ensure` could allocate inside a capture.
+
+**What v0.5 changes** (all under `e.loop != null`, `d.loop != null` or `--loop-passes ≥ 2`; T=1 runs the stock code):
+- `cuda_loop_graphs.zig` (new): the switches `TF_FLASHNEXT_LOOP_GRAPHS` and `TF_FLASHNEXT_LOOP_LATE` (both default 1). Graphs stay off while `TF_FLASHNEXT_LOOP_DEBUG` is set, because its probes read the device mid-pass. Also: `Digest.keep` (every field of each extra pass's Keep: saved rows, spare end states, logs), `Digest.scratch` (the adapter scratch's pointers and rows), `extend(key, digest)` (a slot of its own beside the stock keys, the digest in `moving`), and `lateFits`.
+- `cuda_prompt_windows.zig`: `forwardGraph` (a lone verify window) and `windows` (shared windows) run as graphs with the adapter. Before the key is read, `cuda_loop_pass.ready` grows the adapter scratch to the pass scratch's rows, so no allocation runs in a capture. Then the key is extended with the scratch and every lane's extra Keeps.
+- `cuda_mtp_roll.zig`: the rollback replay runs as a graph with the adapter, its key extended with the extra Keeps. `lateRoll` moves the extra slots' conv windows on too, as a second `fn_late_roll` launch from their own saved rows.
+- `cuda_loop_draft.zig`: `Extra.init(..., ctl)` gives each extra DeltaNet slot its own pending-row log (`late_rows * late_row_bytes`, 256-aligned) under the draft's control word. The kernels only read the control word, and every slot keeps the same rows. `Extra.bytes(..., late)` counts the logs for stream admission.
+- `cuda_mtp_draft.zig`: `attachLoop` no longer refuses a draft with a log.
+- `cuda_mtp_ops.zig`: `flushLate` applies each extra slot's log to its state.
+- `cuda_lanes_load.zig`: pending rows are allowed at T≥2 unless `TF_FLASHNEXT_LOOP_LATE=0` (`lateFits`). `TF_FLASHNEXT_KEEP_LATE=1` with `TF_FLASHNEXT_LOOP_LATE=0` at T≥2 is refused as before.
+- `platform/environment.zig`, `docs/environment*.md`: the two switches, plus the missing `TF_FLASHNEXT_LOOP_DEBUG` row.
+
+Unchanged: the decode graph (`TF_FLASHNEXT_DECODE_GRAPH`) is still refused with the adapter (roadmap item 10). The prompt pass is not a graph (stock).
+
+**Host tests** (box): `zig build test-flashnext-loop-graphs-host` (56/56; includes the stock window/rank graph tests and 6 new ones), `test-flashnext-loop-snap-host` (46/46), plus the other host steps and `zig build native`. They cover: key extension, digest sensitivity to every extra-Keep field and scratch growth, the `lateFits` rule, per-slot logs and their bytes, and no leaks with and without logs (host-memory fake driver). Not provable on the host: graph replays and pending rows computing the same tokens. `spark_v05_test.sh` checks that.
+
+**Turning things off** without a rebuild: `TF_FLASHNEXT_LOOP_GRAPHS=0` (v0.4's eager windows and rollbacks at T≥2), `TF_FLASHNEXT_LOOP_LATE=0` (v0.4's replay). Set them when calling `start_looped.sh` (it writes them into the server wrapper, e.g. `TF_FLASHNEXT_LOOP_GRAPHS=0 ~/tf-setup/start_looped.sh`).
+
+### GPU kit (`spark_v05_test.sh`, not run yet)
+
+Needs the GPU free (the live server stopped). It builds `looped-adapter-v0.5-rc1` into `~/tf-setup/releases/v0.5-rc/`, then runs 9 servers at `--context 65536`, greedy, thinking off, prompt cache off:
+- T1-v04-mtp, T1-mtp, T1-nodraft.
+- T2-v04-mtp, T2-base (both switches 0), T2-graphs, T2-late, T2-both (defaults; also two prompts at once), T2-nodraft.
+
+Each server answers 3 coding prompts at 256 tokens (identity) and 2 at 512 tokens (speed: tok/s, MTP acceptance). PASS means:
+- T=1 v0.5 == v0.4 and MTP == no-draft.
+- T=2 base == v0.4, and graphs / late / both == base.
+- Pair == alone.
+- No graph cache fell back to eager in the graphs runs.
+
+T=2 MTP == no-draft is reported but does not gate. Time: build about 10–30 min plus 9 × about 5 min, roughly an hour. `--restart-after` starts the default server again at the end. A logits-level check of the T=2 chunk variance is not in the kit: the server has no logprobs (`logprobs: false`, roadmap item 11).

@@ -34,11 +34,13 @@
 #      the engine's budget; 0 off), LOOP_GUARD=0, TOOL_THINK_CLOSE=0,
 #      THINKING_RESERVE, API_KEY_FILE (default ~/tf-setup/api-key if it exists),
 #      SESSION, BIN, ADAPTER, SNAP, LOGDIR. --dry-run (DRY_RUN=1) prints the
-#      server command and starts nothing.
+#      server command and starts nothing. TF_FLASHNEXT_LOOP_GRAPHS,
+#      TF_FLASHNEXT_LOOP_LATE, TF_FLASHNEXT_KEEP_LATE, TF_FLASHNEXT_WINDOW_GRAPH
+#      (0 or 1) are written into the server's wrapper when set.
 set -euo pipefail
 
 usage() {
-  sed -n '2,37p' "$0" | sed 's/^# \?//'
+  sed -n '2,39p' "$0" | sed 's/^# \?//'
 }
 
 PORT=${PORT:-18080}
@@ -201,10 +203,17 @@ fi
 # Coding/agent defaults: official thinking sampling comes from generation_config.json
 # unless flags override it; --max-tokens raises the 4096 server default so long
 # coding replies can finish; --instruct-sampling card is for thinking-off chats.
+# engine switches set in this shell are written into the wrapper (tmux does not pass the caller's environment on)
+ENV_LINES=""
+for v in TF_FLASHNEXT_LOOP_GRAPHS TF_FLASHNEXT_LOOP_LATE TF_FLASHNEXT_KEEP_LATE TF_FLASHNEXT_WINDOW_GRAPH; do
+  if [ -n "${!v+x}" ]; then
+    case ${!v} in 0|1) ENV_LINES+="export $v=${!v}"$'\n' ;; *) echo "$v must be 0 or 1, not: ${!v}" >&2; exit 2 ;; esac
+  fi
+done
 cat > "$WRAP" <<EOS
 #!/bin/bash
 echo \$\$ > "$PIDFILE"
-exec "$BIN" serve "$SNAP" \\
+${ENV_LINES}exec "$BIN" serve "$SNAP" \\
   --name flash-next --host "$HOST" --port $PORT --context $CONTEXT --max-tokens $MAX_TOKENS \\
   --no-update-check ${EXTRA[@]+"${EXTRA[@]}"}
 EOS
