@@ -3,7 +3,7 @@
 Target setup: DGX Spark (GB10), TensorFold v0.2 looped binary, MLX 4-bit Qwen3.8-Flash-Next + alesha-pro looped adapter, a coding agent over the LAN. Written 2026-12-02 (America/Denver) from the live log, `/v1/models`, the startup warnings and the adapter code.
 
 Status key: **on** = works now; **off** = available but not turned on; **refused** = the adapter blocks it; **missing** = this engine doesn't have it (stock TensorFold too).
-T=1 means `--passes 1`, where the adapter isn't loaded and the server is the stock model. T=2 means two loop passes with the adapter.
+T=1 means `--loop-passes 1`, where the adapter isn't loaded and the server is the stock model. T=2 means two loop passes with the adapter.
 
 ## Build order
 
