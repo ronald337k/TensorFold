@@ -27,7 +27,21 @@ fn attnBytes(at: usize, h: Heads) usize {
 
 /// Device bytes a state at the model's heads `h` after `at` tokens takes: fixed DeltaNet pieces, attention by token.
 pub fn bytes(at: usize, head: bool, h: Heads) usize {
-    const own = wt.linear_n * (sizes.convBytes(h) + sizes.stateBytes(h)) + wt.attn_n * attnBytes(at, h) + tail_bytes;
+    return bytesOf(at, head, h, no_extra);
+}
+
+/// --loop-adapter's extra DeltaNet and attention slots a sequence holds past linear_n and attn_n (Loop.slots).
+pub const Extra = [2]usize;
+pub const no_extra: Extra = .{ 0, 0 };
+
+/// The slots `seq` holds past the model's own layers: the extra passes' states and caches (none without an adapter).
+pub fn extraOf(seq: *const prompt.Seq) Extra {
+    return .{ seq.conv.len -| wt.linear_n, seq.kc.len -| wt.attn_n };
+}
+
+/// `bytes` with `x` extra slots: each extra DeltaNet slot a layer's conv window and state, each extra attention slot its rows.
+pub fn bytesOf(at: usize, head: bool, h: Heads, x: Extra) usize {
+    const own = (wt.linear_n + x[0]) * (sizes.convBytes(h) + sizes.stateBytes(h)) + (wt.attn_n + x[1]) * attnBytes(at, h) + tail_bytes;
     return own + if (head) attnBytes(at, head_heads) else 0;
 }
 
@@ -40,9 +54,13 @@ pub const Snap = struct {
     head: bool,
     /// The model's heads its pieces hold (the saved sequence's): a sequence of other heads cannot take it.
     heads: Heads = .full,
+    /// The extra passes' slots it holds after the model's own (--loop-adapter at two passes or more): only a
+    /// sequence with the same slots takes it, and it stays off disk (cuda_disk.zig whole).
+    extra: Extra = no_extra,
 };
 
-/// Where a kept state's pieces sit in its buffer (move's order) for a pass's marks (Hooks.marks): whole heads only.
+/// Where a kept state's pieces sit in its buffer (move's order) for a pass's marks (Hooks.marks): whole heads only,
+/// no extra slots (a pass with the adapter stops at each mark instead: cuda_lanes_snap.zig cut).
 pub const layout = struct {
     const conv_bytes = sizes.convBytes(.full);
     const state_bytes = sizes.stateBytes(.full);
@@ -69,11 +87,18 @@ const Way = enum { save, restore, rows };
 pub const Piece = struct { layers: usize, n: usize, row: usize = 0, per: usize = 1 };
 
 /// `move`'s pieces in order at `at` and the model's heads `h` (the disk image's at full): DeltaNet, attention, tail.
-pub fn order(at: usize, head: bool, h: Heads) struct { p: [11]Piece, len: usize } {
+pub const Order = struct { p: [11]Piece, len: usize };
+
+pub fn order(at: usize, head: bool, h: Heads) Order {
+    return orderOf(at, head, h, no_extra);
+}
+
+/// `order` with `x` extra slots, each after its kind's own layers in the sequence's slice order (the same bytes at none).
+pub fn orderOf(at: usize, head: bool, h: Heads, x: Extra) Order {
     var o: [11]Piece = undefined;
-    o[0] = .{ .layers = wt.linear_n, .n = sizes.convBytes(h) };
-    o[1] = .{ .layers = wt.linear_n, .n = sizes.stateBytes(h) };
-    o[2..6].* = attnOrder(wt.attn_n, at, h);
+    o[0] = .{ .layers = wt.linear_n + x[0], .n = sizes.convBytes(h) };
+    o[1] = .{ .layers = wt.linear_n + x[0], .n = sizes.stateBytes(h) };
+    o[2..6].* = attnOrder(wt.attn_n + x[1], at, h);
     o[6] = .{ .layers = 1, .n = tail_bytes };
     if (head) o[7..11].* = attnOrder(1, at, head_heads);
     return .{ .p = o, .len = if (head) 11 else 7 };
@@ -93,7 +118,10 @@ fn attnOrder(layers: usize, at: usize, h: Heads) [4]Piece {
 fn move(stream: cuda.Stream, seq: *prompt.Seq, d: ?*Draft, base: u64, at: usize, way: Way) !void {
     const dr = stream.d;
     var off: u64 = 0;
-    const o = order(at, d != null, seq.heads);
+    const x = extraOf(seq);
+    // the extra passes' caches are contiguous slices only (paging is refused beside the adapter)
+    if (x[1] != 0 and seq.paged != null) return error.SnapShape;
+    const o = orderOf(at, d != null, seq.heads, x);
     var bufs: [11][]cuda.DeviceBuffer = undefined;
     bufs[0..7].* = .{ seq.conv, seq.state, seq.kc, seq.vc, seq.ikc, seq.pooled, (&seq.tail)[0..1] };
     if (d) |h| bufs[7..11].* = .{ (&h.kc)[0..1], (&h.vc)[0..1], (&h.ikc)[0..1], (&h.pooled)[0..1] };
@@ -131,7 +159,7 @@ fn move(stream: cuda.Stream, seq: *prompt.Seq, d: ?*Draft, base: u64, at: usize,
             off += p.n;
         }
     }
-    std.debug.assert(off == bytes(at, d != null, seq.heads));
+    std.debug.assert(off == bytesOf(at, d != null, seq.heads, x));
 }
 
 /// A copy of `seq` (and of the head's cache, with `d`) as it stands after `seq.fed` tokens.
@@ -140,7 +168,8 @@ pub fn save(gpa: std.mem.Allocator, driver: *const cuda.Driver, stream: cuda.Str
     if (d) |h| if (h.len != at or h.drafted != 0) return error.NotAtMark;
     const snap = try gpa.create(Snap);
     errdefer gpa.destroy(snap);
-    snap.* = .{ .buf = try cuda.DeviceBuffer.alloc(driver, bytes(at, d != null, seq.heads)), .at = at, .history = seq.history, .head = d != null, .heads = seq.heads };
+    const x = extraOf(seq);
+    snap.* = .{ .buf = try cuda.DeviceBuffer.alloc(driver, bytesOf(at, d != null, seq.heads, x)), .at = at, .history = seq.history, .head = d != null, .heads = seq.heads, .extra = x };
     errdefer snap.buf.free();
     errdefer cuda.completion.drain(driver, stream, "a failed snapshot save did not drain");
     try move(stream, seq, d, snap.buf.ptr, at, .save);
@@ -159,6 +188,7 @@ pub fn prepare(gpa: std.mem.Allocator, driver: *const cuda.Driver, at: usize, hi
 /// After the pass ran past `snap.at`: the attention caches' first rows (and the head's) into `snap`, queued.
 pub fn finish(stream: cuda.Stream, seq: *prompt.Seq, d: ?*Draft, snap: *Snap) !void {
     if (seq.fed < snap.at) return error.NotAtMark;
+    if (!std.meta.eql(snap.extra, extraOf(seq))) return error.SnapShape;
     if (d) |h| if (!snap.head or h.len < snap.at) return error.NotAtMark;
     try move(stream, seq, d, snap.buf.ptr, snap.at, .rows);
 }
@@ -167,6 +197,7 @@ pub fn finish(stream: cuda.Stream, seq: *prompt.Seq, d: ?*Draft, snap: *Snap) !v
 pub fn restore(stream: cuda.Stream, seq: *prompt.Seq, d: ?*Draft, snap: *const Snap) !void {
     if (snap.at > seq.cap) return error.SequenceTooShort;
     if (!snap.heads.eql(seq.heads)) return error.SnapShape;
+    if (!std.meta.eql(snap.extra, extraOf(seq))) return error.SnapShape;
     if (d) |h| if (!snap.head or snap.at > h.cap) return error.NoHeadState;
     // a state with the head's rows serves a stream without drafts too: those rows stay in the buffer
     try move(stream, seq, d, snap.buf.ptr, snap.at, .restore);
@@ -224,4 +255,5 @@ test "a state of the whole layer restores into no sequence of half the heads, an
 
 test {
     _ = @import("cuda_paging_snap_test.zig");
+    _ = @import("cuda_loop_snap_test.zig");
 }

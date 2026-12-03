@@ -8,6 +8,9 @@ pub fn steps(b: *std.Build, cuda: *std.Build.Module, core: *std.Build.Module, fa
     lifetime.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = family, .filters = &.{ "rank start:", "rank cache restore:", "rank cache save:", "after the image broadcast", "image broadcast fails", "rounds and windows keep", "rows cover a split pass", "a split pass reduce-scatters", "the reduce-scatter keeps", "decode graph keys" } })).step);
     const graphs = b.step("test-flashnext-rank-graphs-host", "Head and rollback graphs with a rank's collective, and their keys");
     graphs.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = family, .filters = &.{ "rank graphs:", "window graph", "graph tail:" } })).step);
+    const loop_snap = b.addRunArtifact(b.addTest(.{ .root_module = family, .filters = &.{ "loop snapshot:", "paged snapshots:", "a state's bytes", "a state at a rank's half", "a state of the whole layer", "the image's parts" } }));
+    b.step("test-flashnext-loop-snap-host", "Prompt states with --loop-adapter's extra slots: bytes, order, save and restore, without a GPU").dependOn(&loop_snap.step);
+    all.dependOn(&loop_snap.step);
     b.step("test-flashnext-mtp-prefill-host", "Lean MTP prefill cache bytes, poisoned outputs and eager pieces without a GPU").dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = family, .filters = &.{"Flash Next MTP lean prefill:"} })).step);
     const moe = b.step("test-moetile-host", "Shared down slot fixtures, launch dispatch and contract records without a GPU");
     all.dependOn(moe);
