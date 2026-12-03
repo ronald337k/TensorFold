@@ -212,6 +212,7 @@ Same 4 greedy prompts as the earlier run (sky, first ten primes, fib function, R
 | v0.3.2 | tag `looped-adapter-v0.3.2` (this commit) | v0.3.1 | Coding/agent start defaults: context 262144, `--passes` 1, thinking on, official Qwen3.8-Flash-Next sampling, `--max-tokens` 32768, `--instruct-sampling card`, `--greedy` to restore the old temperature-0 / thinking-off behavior. `libtfgrammar.so` (xgrammar v0.2.8) built on the Spark and placed where the v0.2 binary loads it. Engine still unchanged from v0.2. The `looped-adapter-v0.3` and `v0.3.1` tags were left in place. |
 
 | v0.4-rc1 | tag `looped-adapter-v0.4-rc1` (release candidate; `v0.4` is tagged only after the Spark GPU kit passes) | v0.3.2 | Prompt cache with the adapter at every T (extra passes' slots in each state), refusal narrowed to `--learn-conversations` at T≥2, `start_looped.sh` cache on / adapter left off at T=1 / `--loop-guard` / `--tool-think-close` / API key file, host tests, `spark_cache_test.sh`. |
+| v0.4 | tag `looped-adapter-v0.4` | v0.4-rc2 | Released 2026-12-03 as the live setup: v0.4-rc binary (built from 2e39a6ba7; later commits change only tools/looped), `start_looped.sh` defaults T=2 + cache on + `--loop-guard` + `--tool-think-close`. The T=2 strict cache-identity gate was **waived by the operator** (see "v0.4 Spark results and the T=2 waiver"). |
 
 Release files: `/workspace/looped/releases/v0.1/`, `v0.2-mtp/`, and `v0.3/` (patches, bundle, SHA256SUMS, scripts, notes). Nothing pushed.
 
@@ -376,7 +377,18 @@ Needs the GPU free (the live server stopped). Builds `looped-adapter-v0.4-rc1` i
 
 - At T=1 the script leaves `--loop-adapter` off (the adapter isn't loaded at T=1 anyway), so the stock prompt cache serves. This works with the v0.2 binary already.
 - The prompt cache is on by default (the engine's budget; `--prompt-cache-gib N` or `--no-prompt-cache`). On unified memory the default budget may fit fewer streams at 262144 context: read the startup line.
-- At T≥2 the cache stays off unless the binary has `LOOP_PROMPT_CACHE` next to it (a v0.4 binary that passed the kit). The script prints a note when it turns the cache off.
+- At T≥2 the cache stays off unless the binary has `LOOP_PROMPT_CACHE` next to it. The kit writes it only on a full PASS; for v0.4 it was created by hand after the operator waived the T=2 gate (`LOOP_PROMPT_CACHE.example` has the note). The script prints a note when it turns the cache off.
+- v0.4 defaults (rc2 and later): `--passes 2`, `BIN=~/tf-setup/releases/v0.4-rc/tensorfold-native`, cache on (engine budget), `--loop-guard`, `--tool-think-close`, context 262144, max-tokens 32768, thinking on, card sampling, 0.0.0.0:18080.
 - `--loop-guard` and `--tool-think-close` are on by default (`--no-loop-guard`, `--no-tool-think-close`). `--thinking-reserve N` passes through.
 - `--api-key-file FILE`: by default `~/tf-setup/api-key` if that file exists. The agent must then send `Authorization: Bearer <key>`.
 - `--dry-run` prints the server command and starts nothing.
+
+## v0.4 Spark results and the T=2 waiver
+
+Kit run 2026-12-02/03 (America/Denver) on rc1 (2e39a6ba7), full table in `SPARK_RESULTS_v0.4.md`:
+- T1-nodraft, T1-mtp: PASS (warm == cold token ids on every turn; cache hits on turns 2+). TTFT at a 19k prompt: 8.8 s cold → 0.22 s warm.
+- T2-nodraft, T2-mtp: FAIL on strict identity (conv a turns 1 and 3, conv b turn 4 flip late, at tokens 74 / 9 / 19). The flips are the same with and without MTP, and the warm repeat equals warm turn 4. TTFT at 19k: 24.8 s cold → 0.36 s warm.
+- T2-mtp concurrency (two conversations at once == alone): PASS.
+- Controls with the cache off at T=2: 8192- vs 4096-row prompt passes are identical, but a pass size leaving a 3-row tail flips conv b turn 1. So T=2 prefill is not bit-invariant to where the prompt is cut, and the cache cuts at its marks. That explains the flips as chunk-variance wobble, but it is **unproven** (no logits comparison yet).
+
+**Waiver:** on 2026-12-03 the operator accepted the T≥2 prompt cache despite this FAIL. `LOOP_PROMPT_CACHE` was created next to the v0.4-rc binary with that note, and he serves T=2 with the cache on (2 streams, 10.24 GiB each at 262144, 7.6 GiB cache; warm turn TTFT 0.28 s vs 3.5 s cold at 2.6k tokens). The logits comparison is in the v0.5 kit.

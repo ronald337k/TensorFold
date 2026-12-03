@@ -1,0 +1,6 @@
+The operator accepted the T>=2 prompt cache on 2026-12-03 despite the strict
+identity FAIL (warm token ids were not bit-identical to a cold prefill).
+The T=2 prefill is chunk-variant: cutting the prompt at cache marks can
+flip late greedy tokens. Cache hits and TTFT behave as designed.
+start_looped.sh keeps the cache on at T>=2 when this file sits next to
+the binary.
