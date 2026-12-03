@@ -84,7 +84,7 @@ These are refused when an adapter is loaded (MTP drafts were refused up to v0.1;
 
 These are disabled or blocked at runtime:
 - The lane parts pool is switched off.
-- Snapshot save returns `LoopAdapterKeepsNoPrompts`.
+- Snapshot save returned `LoopAdapterKeepsNoPrompts` (v0.1–v0.3.2). Removed in v0.4: prompt states carry the extra slots (see "Prompt cache with the adapter (v0.4)").
 - The per-pass loop refuses keep hooks, moe_add, collectives and in-pass marks.
 - The batched lanes attention path turns itself off, because `useAttn` requires `seq.kc.len <= layers/4` and the extended arrays are longer. Attention then runs lane by lane through `attnRows`, which reads `self.seq` (the per-pass view).
 
@@ -210,6 +210,8 @@ Same 4 greedy prompts as the earlier run (sky, first ten primes, fib function, R
 | v0.3 | `3336799bfa6a36519852bdc9f78917a888fefe83` (tag `looped-adapter-v0.3` = `0e52508d…`) | v0.2 | Start/stop scripts, Spark test kit and notes in-tree. **Engine code is unchanged from v0.2**; reuse `~/tf-setup/releases/v0.2/tensorfold-native`. Listen default was 127.0.0.1. |
 | v0.3.1 | `83ea2e4c2fd33ca6459e1c293b901aef42bffeda` (tag `looped-adapter-v0.3.1` = `ba0046ed…`) | v0.3 | `start_looped.sh` listens on all interfaces (`0.0.0.0`) by default; the LAN endpoint is `http://<spark-host>:18080/v1`. Engine still unchanged from v0.2; reuse the same binary. The `looped-adapter-v0.3` tag was left in place. The commit hash in an earlier notes draft (`eb7aa338…`) was wrong and is corrected here. |
 | v0.3.2 | tag `looped-adapter-v0.3.2` (this commit) | v0.3.1 | Coding/agent start defaults: context 262144, `--passes` 1, thinking on, official Qwen3.8-Flash-Next sampling, `--max-tokens` 32768, `--instruct-sampling card`, `--greedy` to restore the old temperature-0 / thinking-off behavior. `libtfgrammar.so` (xgrammar v0.2.8) built on the Spark and placed where the v0.2 binary loads it. Engine still unchanged from v0.2. The `looped-adapter-v0.3` and `v0.3.1` tags were left in place. |
+
+| v0.4-rc1 | tag `looped-adapter-v0.4-rc1` (release candidate; `v0.4` is tagged only after the Spark GPU kit passes) | v0.3.2 | Prompt cache with the adapter at every T (extra passes' slots in each state), refusal narrowed to `--learn-conversations` at T≥2, `start_looped.sh` cache on / adapter left off at T=1 / `--loop-guard` / `--tool-think-close` / API key file, host tests, `spark_cache_test.sh`. |
 
 Release files: `/workspace/looped/releases/v0.1/`, `v0.2-mtp/`, and `v0.3/` (patches, bundle, SHA256SUMS, scripts, notes). Nothing pushed.
 
@@ -346,3 +348,35 @@ Also: `--loop-passes 1 serves the stock model; .../ckpt_final.safetensors is not
 
 The server was left running in tmux `tf-looped` on `0.0.0.0:18080`.
 
+
+## Prompt cache with the adapter (v0.4)
+
+Before v0.4, `cuda_refusal.zig` refused `--loop-adapter` with any prompt cache, **even at `--loop-passes 1`**, where the adapter is not loaded and the engine is the stock model. That is why the live server ran `--prompt-cache-gib 0` and re-prefilled every turn (TTFT 8 s at 6k tokens, 49 s at 36k).
+
+What TensorFold's Flash Next CUDA prompt cache stores (`cuda_snap.zig`): one device buffer per kept state. It holds every DeltaNet layer's conv window and recurrent state, the first `at` rows of each attention layer's keys, values and indexer keys, plus the complete pooled indexer blocks, the n-gram (PLE) tail, and (for a drafting stream) the MTP head's attention rows. States are taken at the conversation's marks, up to 4 per history at 8192-token rungs. With `TF_FLASHNEXT_KEEP_INPASS` (default on), a prompt pass writes a state's DeltaNet pieces as it runs past a mark (`snap.layout`), then adds the attention rows. Restore copies everything back and sets `seq.fed`. `--learn-conversations` writes the same image to disk (`cuda_disk.zig`).
+
+With the adapter, a sequence's `conv`/`state` slices hold `linear_n + slots.linear` entries, and its `kc`/`vc`/`ikc`/`pooled` hold `attn_n + slots.attn` (`cuda_prompt.zig newSeq`). At T=2 that is 12 more DeltaNet slots and 4 more attention slots: pass 1's copies of the core layers. Changes:
+
+- `cuda_snap.zig`: `Extra` (the extra slots), `extraOf(seq)`, `bytesOf`, `orderOf`. `move` copies every slot of each piece in slice order, so the extra slots follow the model's own within each piece. With no extra slots the pieces, order and bytes are exactly the stock ones (host-tested), so T=1 and no-adapter states are unchanged. `Snap.extra` records the shape. `restore` and `finish` refuse a state of another shape before any copy (`SnapShape`). Paged caches with extra attention slots are refused (paging is refused beside the adapter anyway).
+- `cuda_lanes_snap.zig`: the save refusal is gone. The cache budget's `bytes` counts the extra slots (`slotsOf(engine.loop)`). With an adapter the in-pass marks are off (their layout names only the model's slots), so the pass stops at each mark and `save` copies the whole sequence, as `TF_FLASHNEXT_KEEP_INPASS=0` does.
+- `cuda_disk.zig`: a state with extra slots is not `whole`, so it never goes to disk.
+- `cuda_refusal.zig`: the prompt cache is allowed with `--loop-adapter` at any passes. Only `--learn-conversations` at T≥2 is refused (no disk image for the extra slots yet).
+- Stream admission already counted the extra slots (`cuda_loop.streamBytes`, `cuda_loop_draft.Extra.bytes`).
+- MTP: a restore resets the head (`Draft.reset`, `len = at`). The adapter's per-slot rollback spares (`Extra`) hold no state between rounds: each verify writes them before `settle` swaps them in.
+
+Host tests (box, 2026-12-02): `zig build test-flashnext-loop-snap-host` (45/45, including 5 new `loop snapshot:` tests). They cover stock-identical layout and bytes at no extra slots, the added bytes per slot, a real byte round trip through a host-memory driver with T=2 slots (every DeltaNet state, conv window, attention row and the tail), refusal on shape mismatch in both directions with no copy, and `finish` refusing a stock-shaped kept state. `zig build test-flashnext-loop-refusal-host` (7/7): cache allowed at T=null/1/2/3; disk states allowed at T=1, refused at T≥2.
+
+Not provable on the host: that a T=2 prompt pass resumed at a restored state gives the same tokens as an unbroken pass. That depends on the looped pass being chunk-boundary invariant (it already runs multi-chunk prompts, and v0.2's ~4k multi-chunk identity passed). `spark_cache_test.sh` checks it on the GPU.
+
+### GPU kit (`tools/looped/spark_cache_test.sh`, not run yet)
+
+Needs the GPU free (the live server stopped). Builds `looped-adapter-v0.4-rc1` into `~/tf-setup/releases/v0.4-rc/`. Then it runs 8 servers at `--context 65536`, greedy, thinking off: T=1 and T=2, with and without MTP, each cold (`--prompt-cache-gib 0`) and warm (`8`). Two 4-turn coding conversations with fixed assistant turns (6k→10k+ tokens) plus a repeat of the last turn. On the T=2 + MTP warm server it also runs two conversations concurrently. PASS means warm == cold token ids on every turn, turns 2+ and the repeat hit the cache, and the concurrent replies equal the same conversations alone. On PASS it writes `LOOP_PROMPT_CACHE` next to the binary, which `start_looped.sh` uses to keep the cache on at T≥2. Expected time: about 25–35 min build plus about 8 × 6 min of servers, roughly 1.25–1.5 h.
+
+### start_looped.sh (v0.4)
+
+- At T=1 the script leaves `--loop-adapter` off (the adapter isn't loaded at T=1 anyway), so the stock prompt cache serves. This works with the v0.2 binary already.
+- The prompt cache is on by default (the engine's budget; `--prompt-cache-gib N` or `--no-prompt-cache`). On unified memory the default budget may fit fewer streams at 262144 context: read the startup line.
+- At T≥2 the cache stays off unless the binary has `LOOP_PROMPT_CACHE` next to it (a v0.4 binary that passed the kit). The script prints a note when it turns the cache off.
+- `--loop-guard` and `--tool-think-close` are on by default (`--no-loop-guard`, `--no-tool-think-close`). `--thinking-reserve N` passes through.
+- `--api-key-file FILE`: by default `~/tf-setup/api-key` if that file exists. The agent must then send `Authorization: Bearer <key>`.
+- `--dry-run` prints the server command and starts nothing.

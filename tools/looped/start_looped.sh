@@ -1,8 +1,12 @@
 #!/bin/bash
-# Start the looped Flash Next server (v0.2 binary).
+# Start the looped Flash Next server.
 # Defaults: T=1, MTP on, context 262144, thinking on, official Qwen3.8-Flash-Next
-# thinking sampling (from generation_config.json / the model card), listen on all
-# interfaces, port 18080, tmux session tf-looped.
+# thinking sampling (from generation_config.json / the model card), prompt cache on,
+# --loop-guard and --tool-think-close on, listen on all interfaces, port 18080,
+# tmux session tf-looped. At T=1 the adapter is not loaded (stock model), so
+# --loop-adapter is left off and the stock prompt cache serves. At T>=2 the prompt
+# cache needs a v0.4 binary (a LOOP_PROMPT_CACHE file beside it); with an older
+# binary the script serves T>=2 with --prompt-cache-gib 0 as before.
 # Does not touch the root server on port 8887. Does not start if the GPU is busy
 # (except that stop_looped.sh must be used first if this session is already up).
 #
@@ -12,6 +16,9 @@
 #                        [--temperature T] [--top-p P] [--top-k K] [--min-p P]
 #                        [--instruct-sampling SET] [--bin PATH]
 #                        [--adapter PATH] [--snap PATH]
+#                        [--prompt-cache-gib N | --no-prompt-cache]
+#                        [--no-loop-guard] [--no-tool-think-close]
+#                        [--thinking-reserve N] [--api-key-file FILE] [--dry-run]
 #
 # --greedy restores the old identity-run behavior: temperature 0, thinking off.
 # Without it, thinking-on chats use generation_config.json (temperature 1.0,
@@ -21,12 +28,15 @@
 #
 # env: PORT (18080), LOOP_PASSES (1), NO_DRAFTS, HOST (0.0.0.0), CONTEXT (262144),
 #      MAX_TOKENS (32768), TEMPERATURE, TOP_P, TOP_K, MIN_P, GREEDY=1,
-#      THINKING=0 to disable, INSTRUCT_SAMPLING (card), SESSION, BIN, ADAPTER,
-#      SNAP, LOGDIR.
+#      THINKING=0 to disable, INSTRUCT_SAMPLING (card), PROMPT_CACHE_GIB (auto:
+#      the engine's budget; 0 off), LOOP_GUARD=0, TOOL_THINK_CLOSE=0,
+#      THINKING_RESERVE, API_KEY_FILE (default ~/tf-setup/api-key if it exists),
+#      SESSION, BIN, ADAPTER, SNAP, LOGDIR. --dry-run (DRY_RUN=1) prints the
+#      server command and starts nothing.
 set -euo pipefail
 
 usage() {
-  sed -n '2,25p' "$0" | sed 's/^# \?//'
+  sed -n '2,37p' "$0" | sed 's/^# \?//'
 }
 
 PORT=${PORT:-18080}
@@ -48,6 +58,12 @@ TOP_P=${TOP_P-}
 TOP_K=${TOP_K-}
 MIN_P=${MIN_P-}
 INSTRUCT_SAMPLING=${INSTRUCT_SAMPLING:-card}
+PROMPT_CACHE_GIB=${PROMPT_CACHE_GIB:-auto}
+LOOP_GUARD=${LOOP_GUARD:-1}
+TOOL_THINK_CLOSE=${TOOL_THINK_CLOSE:-1}
+THINKING_RESERVE=${THINKING_RESERVE-}
+API_KEY_FILE=${API_KEY_FILE-$HOME/tf-setup/api-key}
+DRY_RUN=${DRY_RUN:-0}
 
 while [ $# -gt 0 ]; do
   case $1 in
@@ -69,6 +85,13 @@ while [ $# -gt 0 ]; do
     --top-k) TOP_K=$2; shift 2 ;;
     --min-p) MIN_P=$2; shift 2 ;;
     --instruct-sampling) INSTRUCT_SAMPLING=$2; shift 2 ;;
+    --prompt-cache-gib) PROMPT_CACHE_GIB=$2; shift 2 ;;
+    --no-prompt-cache) PROMPT_CACHE_GIB=0; shift ;;
+    --no-loop-guard) LOOP_GUARD=0; shift ;;
+    --no-tool-think-close) TOOL_THINK_CLOSE=0; shift ;;
+    --thinking-reserve) THINKING_RESERVE=$2; shift 2 ;;
+    --api-key-file) API_KEY_FILE=$2; shift 2 ;;
+    --dry-run) DRY_RUN=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) echo "unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -100,19 +123,34 @@ case $MAX_TOKENS in
   *[!0-9]*|'') echo "MAX_TOKENS must be an integer, not: $MAX_TOKENS" >&2; exit 2 ;;
 esac
 
-for p in "$BIN" "$ADAPTER" "$SNAP"; do
+# T=1 serves the stock model: the adapter is not loaded, so it is not named (the stock prompt cache serves)
+NEED_ADAPTER=0
+if [ "$PASSES" -ge 2 ]; then NEED_ADAPTER=1; fi
+CACHE_NOTE=""
+if [ "$NEED_ADAPTER" = 1 ] && [ "$PROMPT_CACHE_GIB" != 0 ] && [ ! -e "$(dirname "$BIN")/LOOP_PROMPT_CACHE" ]; then
+  CACHE_NOTE="prompt cache off: $BIN predates the looped prompt cache (v0.4); T=$PASSES serves with --prompt-cache-gib 0"
+  PROMPT_CACHE_GIB=0
+fi
+case $PROMPT_CACHE_GIB in
+  auto) ;;
+  ''|*[!0-9.]*) echo "PROMPT_CACHE_GIB must be auto or a number of GiB, not: $PROMPT_CACHE_GIB" >&2; exit 2 ;;
+esac
+if [ -n "$API_KEY_FILE" ] && [ ! -e "$API_KEY_FILE" ]; then API_KEY_FILE=""; fi
+
+for p in "$BIN" "$SNAP" $([ "$NEED_ADAPTER" = 1 ] && echo "$ADAPTER"); do
+  [ "$DRY_RUN" = 1 ] && break
   if [ ! -e "$p" ]; then
     echo "missing: $p" >&2
     exit 2
   fi
 done
 
-if tmux has-session -t "$SESSION" 2>/dev/null; then
+if [ "$DRY_RUN" = 1 ]; then :; elif tmux has-session -t "$SESSION" 2>/dev/null; then
   echo "tmux session '$SESSION' is already running; stop it with: stop_looped.sh --session $SESSION" >&2
   exit 1
 fi
 
-if ss -ltn | awk '{print $4}' | grep -E "[:.]$PORT\$" >/dev/null; then
+if [ "$DRY_RUN" = 1 ]; then :; elif ss -ltn | awk '{print $4}' | grep -E "[:.]$PORT\$" >/dev/null; then
   echo "port $PORT is already in use; pick another with --port, or stop the process that holds it" >&2
   echo "(this script will not free port 8887 or any other server it did not start)" >&2
   ss -ltnp 2>/dev/null | grep -E "[:.]$PORT " || true
@@ -120,11 +158,11 @@ if ss -ltn | awk '{print $4}' | grep -E "[:.]$PORT\$" >/dev/null; then
 fi
 
 apps=$(nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader 2>/dev/null || true)
-if [ -z "$(command -v nvidia-smi)" ]; then
+if [ "$DRY_RUN" = 1 ]; then :; elif [ -z "$(command -v nvidia-smi)" ]; then
   echo "nvidia-smi not found; refusing to start" >&2
   exit 1
 fi
-if [ -n "$apps" ]; then
+if [ "$DRY_RUN" != 1 ] && [ -n "$apps" ]; then
   echo "GPU is busy; refusing to start:" >&2
   echo "$apps" >&2
   echo "stop your other job, or run stop_looped.sh if this is a leftover looped server" >&2
@@ -146,7 +184,18 @@ if [ -n "$TOP_P" ]; then EXTRA+=(--top-p "$TOP_P"); fi
 if [ -n "$TOP_K" ]; then EXTRA+=(--top-k "$TOP_K"); fi
 if [ -n "$MIN_P" ]; then EXTRA+=(--min-p "$MIN_P"); fi
 if [ -n "$INSTRUCT_SAMPLING" ]; then EXTRA+=(--instruct-sampling "$INSTRUCT_SAMPLING"); fi
+if [ "$PROMPT_CACHE_GIB" != auto ]; then EXTRA+=(--prompt-cache-gib "$PROMPT_CACHE_GIB"); fi
+if [ "$LOOP_GUARD" = 1 ]; then EXTRA+=(--loop-guard); fi
+if [ "$TOOL_THINK_CLOSE" = 1 ]; then EXTRA+=(--tool-think-close); fi
+if [ -n "$THINKING_RESERVE" ]; then EXTRA+=(--thinking-reserve "$THINKING_RESERVE"); fi
+if [ -n "$API_KEY_FILE" ]; then EXTRA+=(--api-key-file "$API_KEY_FILE"); fi
+if [ "$NEED_ADAPTER" = 1 ]; then EXTRA+=(--loop-adapter "$ADAPTER" --loop-passes "$PASSES"); fi
 
+if [ "$DRY_RUN" = 1 ]; then
+  echo "$BIN serve $SNAP --name flash-next --host $HOST --port $PORT --context $CONTEXT --max-tokens $MAX_TOKENS --no-update-check ${EXTRA[*]-}"
+  [ -n "$CACHE_NOTE" ] && echo "$CACHE_NOTE"
+  exit 0
+fi
 # Coding/agent defaults: official thinking sampling comes from generation_config.json
 # unless flags override it; --max-tokens raises the 4096 server default so long
 # coding replies can finish; --instruct-sampling card is for thinking-off chats.
@@ -155,8 +204,7 @@ cat > "$WRAP" <<EOS
 echo \$\$ > "$PIDFILE"
 exec "$BIN" serve "$SNAP" \\
   --name flash-next --host "$HOST" --port $PORT --context $CONTEXT --max-tokens $MAX_TOKENS \\
-  --prompt-cache-gib 0 --no-update-check \\
-  --loop-adapter "$ADAPTER" --loop-passes $PASSES ${EXTRA[@]+"${EXTRA[@]}"}
+  --no-update-check ${EXTRA[@]+"${EXTRA[@]}"}
 EOS
 chmod +x "$WRAP"
 : > "$LOG"
@@ -171,6 +219,8 @@ else
 fi
 echo "starting session $SESSION (T=$PASSES, drafts=$([ "$NO_DRAFTS" = 1 ] && echo off || echo on), context $CONTEXT, max_tokens $MAX_TOKENS, $MODE, port $PORT)"
 echo "log: $LOG"
+echo "prompt cache: $([ "$PROMPT_CACHE_GIB" = auto ] && echo "on (engine budget)" || { [ "$PROMPT_CACHE_GIB" = 0 ] && echo off || echo "$PROMPT_CACHE_GIB GiB"; }); adapter: $([ "$NEED_ADAPTER" = 1 ] && echo "loaded, T=$PASSES" || echo "not loaded (T=1 is the stock model)"); api key: $([ -n "$API_KEY_FILE" ] && echo "$API_KEY_FILE" || echo none)"
+[ -n "$CACHE_NOTE" ] && echo "$CACHE_NOTE"
 
 for i in $(seq 1 360); do
   if curl -sf -m 2 "http://${URL_HOST}:${PORT}/v1/models" >/dev/null; then
