@@ -1,12 +1,14 @@
 #!/bin/bash
 # Start the looped Flash Next server.
-# Defaults: T=1, MTP on, context 262144, thinking on, official Qwen3.8-Flash-Next
+# Defaults: T=2, MTP on, context 262144, thinking on, official Qwen3.8-Flash-Next
 # thinking sampling (from generation_config.json / the model card), prompt cache on,
 # --loop-guard and --tool-think-close on, listen on all interfaces, port 18080,
-# tmux session tf-looped. At T=1 the adapter is not loaded (stock model), so
-# --loop-adapter is left off and the stock prompt cache serves. At T>=2 the prompt
-# cache needs a v0.4 binary (a LOOP_PROMPT_CACHE file beside it); with an older
-# binary the script serves T>=2 with --prompt-cache-gib 0 as before.
+# tmux session tf-looped, binary v0.4-rc. At T=1 the adapter is not loaded (stock
+# model), so --loop-adapter is left off and the stock prompt cache serves. At T>=2
+# the prompt cache stays on only if a LOOP_PROMPT_CACHE file sits next to the
+# binary (the operator accepted this on 2026-12-03 despite a strict token-identity FAIL
+# from chunk-variant T=2 prefill). With an older binary, or without that file,
+# the script serves T>=2 with --prompt-cache-gib 0.
 # Does not touch the root server on port 8887. Does not start if the GPU is busy
 # (except that stop_looped.sh must be used first if this session is already up).
 #
@@ -26,7 +28,7 @@
 # flags. Thinking-off chats use --instruct-sampling card (0.7 / 0.8 / 20 /
 # presence_penalty 1.5). The client may override all of these per request.
 #
-# env: PORT (18080), LOOP_PASSES (1), NO_DRAFTS, HOST (0.0.0.0), CONTEXT (262144),
+# env: PORT (18080), LOOP_PASSES (2), NO_DRAFTS, HOST (0.0.0.0), CONTEXT (262144),
 #      MAX_TOKENS (32768), TEMPERATURE, TOP_P, TOP_K, MIN_P, GREEDY=1,
 #      THINKING=0 to disable, INSTRUCT_SAMPLING (card), PROMPT_CACHE_GIB (auto:
 #      the engine's budget; 0 off), LOOP_GUARD=0, TOOL_THINK_CLOSE=0,
@@ -40,13 +42,13 @@ usage() {
 }
 
 PORT=${PORT:-18080}
-PASSES=${LOOP_PASSES:-1}
+PASSES=${LOOP_PASSES:-2}
 NO_DRAFTS=${NO_DRAFTS:-0}
 HOST=${HOST:-0.0.0.0}
 CONTEXT=${CONTEXT:-262144}
 MAX_TOKENS=${MAX_TOKENS:-32768}
 SESSION=${SESSION:-tf-looped}
-BIN=${BIN:-$HOME/tf-setup/releases/v0.2/tensorfold-native}
+BIN=${BIN:-$HOME/tf-setup/releases/v0.4-rc/tensorfold-native}
 ADAPTER=${ADAPTER:-$HOME/models/looped-adapter/ckpt_final.safetensors}
 SNAP=${SNAP:-$HOME/.cache/huggingface/hub/models--TensorFold--Qwen3.8-Flash-Next-MLX-4bit-MTP/snapshots/2b170fa6309d5d1ee380b35636075fac7945f286}
 LOGDIR=${LOGDIR:-$HOME/tf-setup/logs}
