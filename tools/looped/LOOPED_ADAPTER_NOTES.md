@@ -207,7 +207,8 @@ Same 4 greedy prompts as the earlier run (sky, first ten primes, fib function, R
 |---|---|---|---|
 | v0.1 | `486a441ca69a08da5210454be9fc5474f32105c3` (tag `looped-adapter-v0.1` = `268107a3…`) | f38491ee6 | the adapter, shared-expert fix; drafts refused. Verified on the Spark (T=1 identity, coherent T=2). |
 | v0.2 | `98f9ba4493abf638d5232846eff93898e09deb9b` (tag `looped-adapter-v0.2` = `fdcfe737…`) | v0.1 | MTP drafts with the adapter. Verified on the Spark 2026-12-02: all identity pairs PASS. |
-| v0.3 | `bac4eafd8fa554161ec134b71c216b8159c8e385` (tag `looped-adapter-v0.3`) | v0.2 | Start/stop scripts, Spark test kit and notes in-tree. **Engine code is unchanged from v0.2**; reuse `~/tf-setup/releases/v0.2/tensorfold-native`. |
+| v0.3 | `3336799bfa6a36519852bdc9f78917a888fefe83` (tag `looped-adapter-v0.3` = `0e52508d…`) | v0.2 | Start/stop scripts, Spark test kit and notes in-tree. **Engine code is unchanged from v0.2**; reuse `~/tf-setup/releases/v0.2/tensorfold-native`. Listen default was 127.0.0.1. |
+| v0.3.1 | `eb7aa338037545363826dea663ca4dffb6e5a9ca` (tag `looped-adapter-v0.3.1`) | v0.3 | `start_looped.sh` listens on all interfaces (`0.0.0.0`) by default; the LAN endpoint is `http://<spark-host>:18080/v1`. Engine still unchanged from v0.2; reuse the same binary. The `looped-adapter-v0.3` tag was left in place. |
 
 Release files: `/workspace/looped/releases/v0.1/`, `v0.2-mtp/`, and `v0.3/` (patches, bundle, SHA256SUMS, scripts, notes). Nothing pushed.
 
@@ -279,7 +280,7 @@ There was no general start/stop pair. `~/tf-setup/runcfg.sh` is a test runner (s
 v0.3 adds `tools/looped/start_looped.sh` and `stop_looped.sh` (also `~/tf-setup/` on the Spark):
 
 ```
-start_looped.sh                  # T=2, MTP on, port 18080, tmux session tf-looped
+start_looped.sh                  # T=2, MTP on, port 18080, listen on all interfaces, tmux session tf-looped
 start_looped.sh --passes 1
 start_looped.sh --passes 3 --port 18081
 start_looped.sh --no-drafts
@@ -287,7 +288,7 @@ stop_looped.sh
 stop_looped.sh --session tf-looped
 ```
 
-Defaults match the passing v0.2 run: the v0.2 binary, the MLX 4-bit MTP snapshot, `--loop-adapter ~/models/looped-adapter/ckpt_final.safetensors --loop-passes 2`, MTP on, `--host 127.0.0.1 --context 8192 --temperature 0 --no-thinking --prompt-cache-gib 0 --no-update-check`. Env or flags override `PORT`, `LOOP_PASSES`, `NO_DRAFTS`, `HOST`, `CONTEXT`, `SESSION`, `BIN`, `ADAPTER`, `SNAP`. Logs go to `~/tf-setup/logs/<session>.log`.
+Defaults match the passing v0.2 run, except the bind address: the v0.2 binary, the MLX 4-bit MTP snapshot, `--loop-adapter ~/models/looped-adapter/ckpt_final.safetensors --loop-passes 2`, MTP on, `--host 0.0.0.0` (all interfaces), `--context 8192 --temperature 0 --no-thinking --prompt-cache-gib 0 --no-update-check`. The server is reachable at `http://<spark-host>:18080/v1` (and `http://127.0.0.1:18080/v1` on the box itself). Env or flags override `PORT`, `LOOP_PASSES`, `NO_DRAFTS`, `HOST`, `CONTEXT`, `SESSION`, `BIN`, `ADAPTER`, `SNAP`. Logs go to `~/tf-setup/logs/<session>.log`.
 
-Start refuses if the tmux session exists, the port is in use, the GPU already has a compute process, or the port is 8887. It waits until `/v1/models` answers and prints the URL. Stop sends SIGTERM to only that session's tensorfold process, then SIGKILL after 20s, closes the tmux session, and reports whether the GPU is free. It will not signal a process serving port 8887 or any pid whose command line is not this server.
+Start refuses if the tmux session exists, the port is in use, the GPU already has a compute process, or the port is 8887. It waits until `/v1/models` answers and prints the local URL and the LAN URL (`http://<spark-host>:18080/v1` on the Spark's default port). Stop sends SIGTERM to only that session's tensorfold process, then SIGKILL after 20s, closes the tmux session, and reports whether the GPU is free. It will not signal a process serving port 8887 or any pid whose command line is not this server.
 
