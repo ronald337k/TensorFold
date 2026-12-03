@@ -284,6 +284,8 @@ const stock_rules = [_]Rule{
     .{ .name = "TF_FLASHNEXT_SHARD_HEAD", .scope = .flashnext, .kind = .flag, .forms = "0 or 1 (default 0)" },
     .{ .name = "TF_FLASHNEXT_FUSED_SPLIT", .scope = .flashnext, .kind = .flag, .forms = "0 or 1 (default 0)" },
     .{ .name = "TF_FLASHNEXT_LOOP_DEBUG", .scope = .flashnext, .kind = .u32, .forms = "a bit mask (default 0; --loop-adapter checks, cuda_loop_debug.zig)" },
+    .{ .name = "TF_FLASHNEXT_LOOP_GRAPHS", .scope = .flashnext, .kind = .flag, .forms = "0 or 1 (default 1; --loop-adapter at two passes or more: verify, shared-window and rollback graphs)" },
+    .{ .name = "TF_FLASHNEXT_LOOP_LATE", .scope = .flashnext, .kind = .flag, .forms = "0 or 1 (default 1; --loop-adapter at two passes or more: pending DeltaNet rows a slot, TF_FLASHNEXT_KEEP_LATE)" },
     .{ .name = "TF_FLASHNEXT_ATTN_LANES", .scope = .flashnext, .kind = .flag, .forms = "0 or 1 (default 0)" },
     .{ .name = "TF_FLASHNEXT_WARM_AHEAD", .scope = .flashnext, .kind = .flag, .forms = "0 or 1 (default 0)" },
     .{ .name = "TF_FLASHNEXT_TABLE_WARM", .scope = .flashnext, .kind = .flag, .forms = "0 or 1 (default 0)" },

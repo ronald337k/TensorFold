@@ -341,10 +341,11 @@ pub const Draft = struct {
         d.pending = 0;
     }
 
-    /// --loop-adapter: the extra passes' DeltaNet slots roll back as the model's own; a pending-row log is refused.
+    /// --loop-adapter: the extra passes' DeltaNet slots roll back as the model's own; with a pending-row log each
+    /// slot keeps its own log under the draft's control word (TF_FLASHNEXT_LOOP_LATE, cuda_lanes_load.zig).
     pub fn attachLoop(d: *Draft, driver: *const cuda.Driver, stream: cuda.Stream, lp: anytype) !void {
-        if (d.log != null or d.loop != null) return error.LoopAdapterDraft;
-        d.loop = try @import("cuda_loop_draft.zig").Extra.init(d.gpa, driver, stream, lp, d.layout);
+        if (d.loop != null) return error.LoopAdapterDraft;
+        d.loop = try @import("cuda_loop_draft.zig").Extra.init(d.gpa, driver, stream, lp, d.layout, if (d.log) |b| b.ptr else 0);
         d.keep.loop = d.loop.?.keeps;
     }
 

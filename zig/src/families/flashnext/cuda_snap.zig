@@ -256,4 +256,5 @@ test "a state of the whole layer restores into no sequence of half the heads, an
 test {
     _ = @import("cuda_paging_snap_test.zig");
     _ = @import("cuda_loop_snap_test.zig");
+    _ = @import("cuda_loop_graphs.zig"); // v0.5: the adapter's graph keys and pending-row logs
 }
