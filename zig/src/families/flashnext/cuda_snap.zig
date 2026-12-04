@@ -257,4 +257,6 @@ test {
     _ = @import("cuda_paging_snap_test.zig");
     _ = @import("cuda_loop_snap_test.zig");
     _ = @import("cuda_loop_graphs.zig"); // v0.5: the adapter's graph keys and pending-row logs
+    _ = @import("cuda_penalties.zig"); // v0.6: presence and frequency penalties on the CUDA lanes
+    _ = @import("cuda_lanes_verify.zig"); // and the verify group that applies them
 }
