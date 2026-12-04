@@ -215,8 +215,9 @@ Same 4 greedy prompts as the earlier run (sky, first ten primes, fib function, R
 | v0.4 | tag `looped-adapter-v0.4` | v0.4-rc2 | Released 2026-12-03 as the live setup: v0.4-rc binary (built from 2e39a6ba7; later commits change only tools/looped), `start_looped.sh` defaults T=2 + cache on + `--loop-guard` + `--tool-think-close`. The T=2 strict cache-identity gate was **waived by the operator** (see "v0.4 Spark results and the T=2 waiver"). |
 | v0.5-rc1 | tag `looped-adapter-v0.5-rc1` | v0.4 | T=2 speed: window, shared-window and rollback CUDA graphs with the adapter (`TF_FLASHNEXT_LOOP_GRAPHS`, default on) and pending DeltaNet rows at T≥2 with a log for each extra slot (`TF_FLASHNEXT_LOOP_LATE`, default on). T=1 unchanged. |
 | v0.5 | tag `looped-adapter-v0.5` | v0.5-rc1 | Released 2026-12-03 as the live setup: Spark binary built from `df0980018` (sha256 `0c4d092d…`, `~/tf-setup/releases/v0.5-rc/tensorfold-native`), `start_looped.sh` defaults to that binary. Other defaults unchanged from v0.4 (T=2, cache on, `--loop-guard`, `--tool-think-close`, 262144 / 32768, thinking on, card sampling, 0.0.0.0:18080). GPU kit PASS (see below). |
+| v0.6-rc1 | tag `looped-adapter-v0.6-rc1` | v0.5 | `presence_penalty` / `frequency_penalty` on the Flash Next CUDA lanes (OpenAI semantics over the reply's tokens) at every T, with MTP, concurrency, the prompt cache and grammar masks; `TF_FLASHNEXT_PENALTIES` (default on). Also the rank-lifetime host fixture fix (`engine.loop = null`). Host-tested only; GPU kit `spark_v06_test.sh` pending. |
 
-Release files: `/workspace/looped/releases/v0.1/` through `v0.5/` (patches, bundle, SHA256SUMS, scripts, notes). Nothing pushed.
+Release files: `/workspace/looped/releases/v0.1/` through `v0.5/` and `v0.6-rc/` (patches, bundle, SHA256SUMS, scripts, notes). Nothing pushed.
 
 ## MTP drafts with the adapter (v0.2)
 
@@ -434,3 +435,89 @@ T=2 MTP == no-draft is reported but does not gate. Time: build about 10–30 min
 **GPU kit result** (2026-12-03, America/Denver), results in `~/tf-setup/releases/v0.5-rc/results-20261203-0630/summary.txt`: **PASS**. All required identity checks passed (T=1 v0.5==v0.4 and MTP==no-draft; T=2 base==v0.4; graphs, late, and both == base; pair == alone; no capture failures). T=2 MTP==no-draft also passed (informational). Speed on 512-token prompts: T2-v04-mtp 68.4 tok/s, T2-base 71.3, T2-graphs 75.0, T2-late 72.3, T2-both 75.5 (1.10× v0.4) at the same 847/1183 (72%) acceptance. At the kit's 65536 context, T=2 still admitted 8 streams (2.87 GiB each, 2.94 GiB with keep-late).
 
 **v0.5 live defaults:** `BIN=~/tf-setup/releases/v0.5-rc/tensorfold-native` (graphs and keep-late on by the engine default; unset in the wrapper unless overridden). All other defaults are unchanged from v0.4, including the `LOOP_PROMPT_CACHE` gate (copy that file next to the v0.5-rc binary so the cache stays on at T=2).
+
+## Presence and frequency penalties (v0.6-rc1)
+
+**What was missing.** The Flash Next CUDA lane backend (`cuda_lanes.zig`) never set the lane backend's `penalties` flag, so `/v1/models` said `penalties: false`, the server refused a nonzero `presence_penalty` / `frequency_penalty` with HTTP 400, and `--instruct-sampling card` dropped the card's thinking-off `presence_penalty 1.5` with the startup line "this engine applies no penalties". The pieces already in our base were not wired to this backend:
+- `core/lanes/penalty_rows.zig` (shared): the counting. A row's entries are (row, token, presence + frequency × count) over the committed reply, the window's pending token, then the row's own draft path. It already had host tests, including "a verify row stages what the one-token round at its position stages, chain or tree".
+- `kernels/cuda/sample_penalties.cuh` (`tf_penalize_rows`, in `sample.cu`) and `cuda.sample.Draws.penalize`: the device edit, used by the Qwen 3.5 CUDA engine (`qwen3_5/cuda_penalties.zig`).
+- `families/flashnext/penalties.zig` and `backend.zig` `.penalties = true`: the **Metal/host** Flash Next backend only (a Metal kernel), not the CUDA lanes.
+- The server side (`resolvePenalties`, `Info.penalties` from `backend.penalties` in `native/cuda.zig`, the card set in `family_sampling.zig`) needed no change.
+
+**Design (v0.6).** All counting reuses `lanes.penalty_rows.Entries`, and all device edits reuse `tf_penalize_rows`. No new kernel was added.
+- Semantics are OpenAI's, the same as vLLM's: logit −= presence (once a token has appeared) + frequency × count. This applies to greedy and sampled draws alike, before top-k, top-p and temperature. **Only the reply's tokens count, not the prompt's** (vLLM's output-only rule). On a multi-turn chat, earlier turns are prompt and are not counted. Forced tokens (`--loop-guard`, `--tool-think-close`) are reply tokens and count. A fresh reply's first token is unpenalized, as on Metal and in vLLM. `repetition_penalty` is not parsed by the chat API (it is only a speech field), so it is out of scope.
+- **Counts come from the committed tokens**, which are `Stream.context` past `prompt_len`, plus the window's pending token and the row's draft path. Nothing is kept per lane. Accepted drafts are committed by the core and so count in the next window. A rejected draft never reaches `context`, so a rollback needs no undo. Each row of a verify window counts the drafts before it, so row r is lowered exactly as the undrafted reply's row at that position. Concurrency is per stream because the counts are the stream's own. Prompt-cache states need no penalty state, because restore only touches the prompt.
+- **Drafted windows (MTP), on the device:** `cuda_lanes_verify.zig` calls `Cuda.penalize` after the verify pass and before any draw (argmax / top-k on the device, or a host download for masks). `cuda_penalties.stageRound` stages entries, one upload goes through `uploadAsync` (which owns a pinned copy), and then one `tf_penalize_rows` runs per segment, all on the engine stream:
+  - Lone windows: each window's own `d.logits`, rows from 0.
+  - A shared pass (several streams in one verify): the shared `self.logits` rows at each window's offset, then a device copy back to each penalized window's `d.logits`. The group's batched draws read the first, and a window drawn alone reads the second. Both carry the same bits.
+  - `TF_FLASHNEXT_GRAPH_TAIL`: a penalized window does not queue its row best inside the verify graph (`best_ahead = false`). The best is taken after the edit. The CUDA graphs themselves are unchanged, and the edit runs eagerly after the replay.
+- **Rows drawn on the host** (streams without drafts, and first tokens): `tokenAt` lowers its downloaded row with `penalty_rows.lower`, the bit-exact model of `__float2bfloat16(float(x) − sub)` (round to nearest even, −inf kept). Then the grammar mask, then the draw. A drafted and an undrafted reply therefore see the same bf16 logits row for row. That is the "penalized MTP == penalized no-draft" property.
+- **Grammar masks** run after the penalty on both paths. A masked token stays −inf.
+- **Zero penalties:** `pens.anyActive` is false, so nothing is staged, the sample module isn't even loaded, nothing is uploaded or launched, and the greedy no-draft path is still the plain host argmax. Every zero-penalty request runs v0.5's code path.
+- **The sample module** (`cuda.kernels.sample`) is loaded the first time a penalized row is drawn on the device. Its device buffer grows as needed (64 KiB minimum). Both are freed on `release`.
+- **Switch:** `TF_FLASHNEXT_PENALTIES=0` (default 1) leaves the flag off, which is exactly v0.5's behavior. Ranked serving (`--tp 2`) never offers penalties, because the ranks' rounds and draws aren't wired.
+
+**Files** (under `zig/`):
+- `src/families/flashnext/cuda_penalties.zig` (new): `on`/`offered`, `anyActive`, `Rows` (staging, upload, launches, lazy module), `stageRound`, `lowerWindowRow`, `lowerFirstRow`.
+- `src/families/flashnext/cuda_penalties_test.zig` (new): 7 host tests.
+- `src/families/flashnext/cuda_lanes.zig`: `.penalties = pens.offered(...)`, `Cuda.pens`, `Cuda.penalize`, `tokenAt` lowers host rows, `release` frees.
+- `src/families/flashnext/cuda_lanes_verify.zig`: the penalize call between pass and draws, and `best_ahead` off for penalized rows.
+- `src/families/flashnext/cuda_lanes_verify_test.zig`: a fake `penalize`, the call order, and zero penalties making no call.
+- `src/families/flashnext/cuda_snap.zig`: the test block pulls the new tests into the family module.
+- `build/flashnext_glue_host.zig`: step `test-flashnext-cuda-penalties-host`.
+- `src/platform/environment.zig`, `docs/environment.md`, `docs/environment-names.md`: `TF_FLASHNEXT_PENALTIES`.
+- `src/families/flashnext/cuda_lanes_restore_test.zig`: the rank-lifetime fixture fix (`engine.loop = null`), taken from the upstream trial. `test-flashnext-rank-lifetime-host` crashed 9/57 on v0.5.
+
+**Behavior change to know about:** with v0.6 the server advertises `penalties: true`. So `--instruct-sampling card` (the `start_looped.sh` default) now really serves `presence_penalty 1.5` on **thinking-off sampled** chats, as the model card intends. Thinking-on chats (the default) have no penalty in the card's set. A client that sends zeros overrides it. `TF_FLASHNEXT_PENALTIES=0` gives v0.5 behavior.
+
+**Cost per penalized round** (host): the counts are rebuilt from the reply each window, at O(reply length) hash updates. Then rows × distinct-token entries go up in one upload (12 bytes each). For an 8-row window late in a 30k-token reply with about 3k distinct tokens, that is about 24k entries (about 290 KB). The GPU kit measures the tok/s effect. Incremental per-stream counts are a possible later optimization.
+
+**Host checks** (box, 2026-12-03, America/Denver):
+- `zig build native -j2` EXIT 0. The binary reads `TF_FLASHNEXT_PENALTIES`.
+- `zig fmt --check build.zig zig` is clean. `tools/zig/env_names.py`: 832 variables read, 0 problems. `lean_check` reports nothing new in the touched files.
+- `test-flashnext-cuda-penalties-host` 43/43. That is the 7 new tests, 2 verify-dispatch tests (one new) and core's penalty_rows/sampling tests.
+- The new tests cover these cases:
+  - Zero penalties stage, launch and copy nothing.
+  - Lone windows edit their own scores from row 0.
+  - Shared passes edit at each window's offset and copy back.
+  - Every drafted row equals the undrafted host row at its position.
+  - Accepted drafts count, a rejected one doesn't, and prompt tokens don't.
+  - First tokens.
+  - Grammar −inf kept.
+  - The switch.
+  - The call order: pass, then penalties, then draws.
+- Mutating the shared-row offset or dropping the penalize call fails them.
+- `test-flashnext-rank-lifetime-host` is now 59/59 (it crashed 9/57 on v0.5 before the fixture fix).
+- `-loop-graphs-host` 58/58, `-loop-snap-host` 48/48, `-rank-graphs-host` 52/52, `-mtp-prefill-host` 42/42, `-penalties-host` (Metal) and `-loop-adapter-host` pass.
+- `test-server-cpu` 2280/2303 (23 skipped).
+- Not provable on the host: the CUDA launch and the copies producing those bits on the GPU, and speed. `spark_v06_test.sh` checks them.
+
+### GPU kit (`spark_v06_test.sh`, not run yet)
+
+Needs the GPU free (the live server stopped). It builds `looped-adapter-v0.6-rc1` into `~/tf-setup/releases/v0.6-rc/`, then runs 8 servers on port 18081 at `--context 65536`, greedy, thinking off, prompt cache off unless noted. Every identity request sends `presence_penalty 0, frequency_penalty 0` explicitly.
+
+| Server | Binary | What it runs |
+|---|---|---|
+| T1-v05-mtp | v0.5 | zero-penalty identity (3 × 256), speed (2 × 512), a pair |
+| T1-mtp | v0.6 | the same, plus penalized identity (presence 1.5 / frequency 0.5 / both 0.7+0.3), penalized speed (presence 1.5), the 'hello ×300' repetition check (frequency 1.0), seeded sampled penalized runs, `json_object` + penalties, and a pair (one penalized, one not, at once) |
+| T1-nodraft | v0.6 `--no-drafts` | the same without the pair |
+| T2-v05-mtp | v0.5 | zero-penalty identity and speed |
+| T2-mtp | v0.6 | as T1-mtp |
+| T2-nodraft | v0.6 `--no-drafts` | as T1-nodraft |
+| T2-off | v0.6, `TF_FLASHNEXT_PENALTIES=0` | zero identity; expects `penalties: false` and HTTP 400 for presence 1.5 |
+| T2-cache | v0.6, `--prompt-cache-gib 8` | as T2-mtp, plus the same penalized request twice (warm) and a two-turn penalized chat |
+
+**Required:**
+- Zero penalties: v0.6 == v0.5 at T=1 and T=2 with MTP, and with the switch off.
+- Penalized greedy and seeded-sampled MTP == no-draft at T=1, and at T=2 too if the zero-penalty T=2 pair matches, as it did in v0.5.
+- Penalties change the output.
+- The JSON parses.
+- The repetition check cuts the top token's count.
+- Concurrent == alone for both streams.
+- The switch behaves.
+- Penalized cache requests all succeed.
+- No T=2 graph fell back to eager.
+
+**Informational:** T=2 cache warm == cold (chunk variance, as in v0.4), and speed. Speed includes v0.6-zero vs v0.5 and presence 1.5 vs zero at T=1 and T=2.
+
+**Time:** build about 10–30 min plus 8 servers at about 5–6 min, roughly 1–1.25 h. `--restart-after` runs `~/tf-setup/start_looped.sh` unchanged, which starts the **v0.5** default server again. Results go to `~/tf-setup/releases/v0.6-rc/results-<date>/summary.txt`.

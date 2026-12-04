@@ -46,11 +46,11 @@ T=1 means `--loop-passes 1`, where the adapter isn't loaded and the server is th
 - **Status:** on at T=1. v0.5-rc1: on at T≥2 with a log for each extra DeltaNet slot (`TF_FLASHNEXT_LOOP_LATE=0` turns it off). GPU kit PASS 2026-12-03 (keep-late alone 72.3 tok/s vs v0.4 68.4; combined with graphs 75.5). Live default on.
 - **Effort:** 1 day. **Risk:** medium (rollback correctness).
 
-### v0.6: sampling quality for coding
+### v0.6: sampling quality for coding (code in v0.6-rc1, GPU test pending)
 
 **7. Presence/frequency penalties on Flash Next CUDA**
 - **What it gives you:** The model card's thinking-off set uses presence_penalty 1.5 against repetition. The startup log says it is "not served: this engine applies no penalties". `/v1/models` reports `penalties: false`. A client that sends a nonzero penalty gets HTTP 400.
-- **Status:** **missing** at both T. This is a stock TensorFold gap: the Flash Next host/Metal backend has penalties, the CUDA lane backend doesn't.
+- **Status:** **missing** in v0.5 at both T. This is a stock TensorFold gap: the Flash Next host/Metal backend has penalties, the CUDA lane backend doesn't. **v0.6-rc1:** served at every T on the CUDA lanes (core's `penalty_rows` counts, `tf_penalize_rows` on the device for MTP windows, the same rounding on the host for undrafted rows), with MTP, concurrency, the prompt cache and grammar masks. Output-only counts (vLLM). `TF_FLASHNEXT_PENALTIES=0` restores v0.5. Host-tested; GPU kit `spark_v06_test.sh` pending.
 - **Effort:** 2–3 days (port the logits-edit pass to the CUDA lanes, then exactness tests). **Risk:** medium. With the penalty at 0, output must stay unchanged.
 
 ### v0.7: persistence and capacity
