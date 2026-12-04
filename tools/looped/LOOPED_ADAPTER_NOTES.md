@@ -215,7 +215,8 @@ Same 4 greedy prompts as the earlier run (sky, first ten primes, fib function, R
 | v0.4 | tag `looped-adapter-v0.4` | v0.4-rc2 | Released 2026-12-03 as the live setup: v0.4-rc binary (built from 2e39a6ba7; later commits change only tools/looped), `start_looped.sh` defaults T=2 + cache on + `--loop-guard` + `--tool-think-close`. The T=2 strict cache-identity gate was **waived by the operator** (see "v0.4 Spark results and the T=2 waiver"). |
 | v0.5-rc1 | tag `looped-adapter-v0.5-rc1` | v0.4 | T=2 speed: window, shared-window and rollback CUDA graphs with the adapter (`TF_FLASHNEXT_LOOP_GRAPHS`, default on) and pending DeltaNet rows at T≥2 with a log for each extra slot (`TF_FLASHNEXT_LOOP_LATE`, default on). T=1 unchanged. |
 | v0.5 | tag `looped-adapter-v0.5` | v0.5-rc1 | Released 2026-12-03 as the live setup: Spark binary built from `df0980018` (sha256 `0c4d092d…`, `~/tf-setup/releases/v0.5-rc/tensorfold-native`), `start_looped.sh` defaults to that binary. Other defaults unchanged from v0.4 (T=2, cache on, `--loop-guard`, `--tool-think-close`, 262144 / 32768, thinking on, card sampling, 0.0.0.0:18080). GPU kit PASS (see below). |
-| v0.6-rc1 | tag `looped-adapter-v0.6-rc1` | v0.5 | `presence_penalty` / `frequency_penalty` on the Flash Next CUDA lanes (OpenAI semantics over the reply's tokens) at every T, with MTP, concurrency, the prompt cache and grammar masks; `TF_FLASHNEXT_PENALTIES` (default on). Also the rank-lifetime host fixture fix (`engine.loop = null`). Host-tested only; GPU kit `spark_v06_test.sh` pending. |
+| v0.6-rc1 | tag `looped-adapter-v0.6-rc1` | v0.5 | `presence_penalty` / `frequency_penalty` on the Flash Next CUDA lanes (OpenAI semantics over the reply's tokens) at every T, with MTP, concurrency, the prompt cache and grammar masks; `TF_FLASHNEXT_PENALTIES` (default on). Also the rank-lifetime host fixture fix (`engine.loop = null`). |
+| v0.6 | tag `looped-adapter-v0.6` | v0.6-rc1 | Released 2026-12-03 as the live setup: Spark binary built from `e18a7933a` (sha256 `b1dd153d…`, `~/tf-setup/releases/v0.6-rc/tensorfold-native`), `start_looped.sh` defaults to that binary. Other defaults unchanged from v0.5 (T=2, cache on, `--loop-guard`, `--tool-think-close`, 262144 / 32768, thinking on, card sampling, 0.0.0.0:18080). GPU kit PASS (see below). With this binary, `--instruct-sampling card` serves `presence_penalty 1.5` on thinking-off sampled chats. |
 
 Release files: `/workspace/looped/releases/v0.1/` through `v0.5/` and `v0.6-rc/` (patches, bundle, SHA256SUMS, scripts, notes). Nothing pushed.
 
@@ -492,7 +493,7 @@ T=2 MTP == no-draft is reported but does not gate. Time: build about 10–30 min
 - `test-server-cpu` 2280/2303 (23 skipped).
 - Not provable on the host: the CUDA launch and the copies producing those bits on the GPU, and speed. `spark_v06_test.sh` checks them.
 
-### GPU kit (`spark_v06_test.sh`, not run yet)
+### GPU kit (`spark_v06_test.sh`) and live defaults
 
 Needs the GPU free (the live server stopped). It builds `looped-adapter-v0.6-rc1` into `~/tf-setup/releases/v0.6-rc/`, then runs 8 servers on port 18081 at `--context 65536`, greedy, thinking off, prompt cache off unless noted. Every identity request sends `presence_penalty 0, frequency_penalty 0` explicitly.
 
@@ -520,4 +521,8 @@ Needs the GPU free (the live server stopped). It builds `looped-adapter-v0.6-rc1
 
 **Informational:** T=2 cache warm == cold (chunk variance, as in v0.4), and speed. Speed includes v0.6-zero vs v0.5 and presence 1.5 vs zero at T=1 and T=2.
 
-**Time:** build about 10–30 min plus 8 servers at about 5–6 min, roughly 1–1.25 h. `--restart-after` runs `~/tf-setup/start_looped.sh` unchanged, which starts the **v0.5** default server again. Results go to `~/tf-setup/releases/v0.6-rc/results-<date>/summary.txt`.
+**Time:** build about 10–30 min plus 8 servers at about 5–6 min, roughly 1–1.25 h. Results go to `~/tf-setup/releases/v0.6-rc/results-<date>/summary.txt`.
+
+**GPU kit result** (2026-12-03, America/Denver), results in `~/tf-setup/releases/v0.6-rc/results-20261203-1820/summary.txt`: **PASS**. All required gates passed: zero-penalty v0.6==v0.5 at T=1 and T=2 and with `TF_FLASHNEXT_PENALTIES=0`; penalized MTP==no-draft at both T (greedy and seeded; T=2 zero-penalty MTP==no-draft also passed, so those T=2 gates were required); penalties changed all 3 greedy prompts; JSON+penalties parsed; 'hello'×300 frequency 1.0 cut the top token 282→9 at T=1 and 471→10 at T=2; concurrent penalized and unpenalized streams each matched their solo runs; the switch advertised `penalties: false` and returned HTTP 400; all prompt-cache penalized requests returned 200; no T=2 graph fell back to eager. Informational: T=2 cache warm==cold passed; `cached_tokens` was not reported (DIFF). Speed on 512-token prompts: T1-v05-mtp 97.8 tok/s (834/1149 = 73%); T1-mtp zero 103.8 (same 73%, 1.062× v0.5); T1-mtp presence 1.5 90.8 (830/1230 = 67%, 0.874× zero). T2-v05-mtp 71.5 tok/s (847/1183 = 72%); T2-mtp zero 71.1 (same 72%, 0.995× v0.5); T2-mtp presence 1.5 71.8 (847/1200 = 71%, 1.010× zero).
+
+**v0.6 live defaults:** `BIN=~/tf-setup/releases/v0.6-rc/tensorfold-native` (`LOOP_PROMPT_CACHE` already beside it). All other defaults are unchanged from v0.5. The previous script is `~/tf-setup/start_looped.sh.bak-v0.5-20261203`. `--restart-after` now starts this v0.6 default.
