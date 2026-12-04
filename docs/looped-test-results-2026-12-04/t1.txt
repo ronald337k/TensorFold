@@ -1,0 +1,23 @@
+protocol: warm-up 1 run per arm, unscored; noise 2 rounds of base against base; comparison 3 rounds in order base, candidate, candidate, base; verdict FASTER or SLOWER only if one arm wins every round and the median gap is above the noise floor; cooldown 10 s between runs; timeout 900 s per run
+metric: capture group 1 of regex decode tok/s: ([0-9.]+), higher is better
+base: bash perf_one.sh main
+candidate: bash perf_one.sh pr
+machine: Linux-6.17.0-1014-nvidia-aarch64-with-glibc2.39, 20 CPUs
+load average before: 0.86 1.03 1.07 (1, 5, 15 min)
+warm-up 1: base 101.043, candidate 105.168 (unscored)
+
+noise phase: base against base
+round     fake-base  fake-candidate     gap %
+    1       104.696         105.002     +0.29
+    2        104.64         104.328     -0.30
+noise floor: 0.30% (largest gap between two arms that are the same command)
+
+comparison
+round          base       candidate     gap %  better
+    1       104.722         104.789     +0.06  candidate
+    2       104.772         104.661     -0.11  base
+    3       104.566         104.571     +0.00  candidate
+median gap: +0.00% (candidate better in 2 of 3 rounds, higher is better)
+
+load average after: 1.15 1.19 1.18 (1, 5, 15 min)
+VERDICT: WITHIN NOISE (median gap +0.00%, noise floor 0.30%, candidate better in 2 of 3 rounds, higher is better)

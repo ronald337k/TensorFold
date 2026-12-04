@@ -1,0 +1,21 @@
+# First token-id difference for diagnostic cells versus the T=2 parity runs
+# None means identical. identity2 is the 64-token identity prompt.
+# D1: cache off, TF_FLASHNEXT_CHUNK=63 (a 64-token prompt is cut 63+1).
+# D2: cache on, --no-drafts. D3: cache on, repeated.
+
+run	cell	len	vs_cache_off	vs_cache_on
+D1-T2-off-chunk63	identity0	256	identical	identical
+D1-T2-off-chunk63	identity1	256	identical	identical
+D1-T2-off-chunk63	identity2	256	first_diff@153	identical
+D1-T2-off-chunk63	speed0	512	identical	identical
+D1-T2-off-chunk63	speed1	512	identical	identical
+D2-T2-cache-nodraft	identity0	256	identical	identical
+D2-T2-cache-nodraft	identity1	256	identical	identical
+D2-T2-cache-nodraft	identity2	256	first_diff@153	identical
+D2-T2-cache-nodraft	speed0	512	identical	identical
+D2-T2-cache-nodraft	speed1	512	identical	identical
+D3-T2-cache-again	identity0	256	identical	identical
+D3-T2-cache-again	identity1	256	identical	identical
+D3-T2-cache-again	identity2	256	first_diff@153	identical
+D3-T2-cache-again	speed0	512	identical	identical
+D3-T2-cache-again	speed1	512	identical	identical

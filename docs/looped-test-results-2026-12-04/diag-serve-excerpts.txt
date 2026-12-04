@@ -1,0 +1,44 @@
+# Scrubbed serve-log excerpts. identity2 is the 64-token prompt (resumed at 0 on cache-on).
+
+## parity run pr-T2-cache (cache on, default MTP, default chunk)
+info: flashnext: loop adapter <adapter>/ckpt_final.safetensors: layers [16, 32) 2 passes, 210 LoRAs, coda 8; 12 DeltaNet and 4 attention slots a stream more
+[tensorfold] CUDA sm_121 device 0 (NVIDIA GB10, memory shared with the host): model 76.93 GiB; 8 streams at once, 2.94 GiB each at a 65536-token window, of 26.4 GiB left after a 12.2 GiB reserve; prompts in passes of up to 3072 rows, a 2.9 GiB prompt cache; own glue kernels
+[tensorfold] serving flash-next at on the test port (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 275.7s)
+info: prompt cache: 24 tokens, resumed at 0, kept 2; 2 states, 295 MiB and 0 MiB spare of 3003 MiB (hits 0, misses 1, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 59 tokens, resumed at 0, kept 2; 4 states, 591 MiB and 0 MiB spare of 3003 MiB (hits 0, misses 2, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 3316 tokens, resumed at 14, kept 1; 5 states, 865 MiB and 0 MiB spare of 3003 MiB (hits 1, misses 2, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 64 tokens, resumed at 0, kept 2; 7 states, 1162 MiB and 0 MiB spare of 3003 MiB (hits 1, misses 3, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 62 tokens, resumed at 0, kept 2; 9 states, 1458 MiB and 0 MiB spare of 3003 MiB (hits 1, misses 4, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 62 tokens, resumed at 0, kept 2; 11 states, 1755 MiB and 0 MiB spare of 3003 MiB (hits 1, misses 5, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 59 tokens, resumed at 52, kept 0; 11 states, 1755 MiB and 0 MiB spare of 3003 MiB (hits 2, misses 5, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 3316 tokens, resumed at 3309, kept 0; 11 states, 1755 MiB and 0 MiB spare of 3003 MiB (hits 3, misses 5, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 64 tokens, resumed at 57, kept 0; 11 states, 1755 MiB and 0 MiB spare of 3003 MiB (hits 4, misses 5, evicted 0, refused 0, failed 0, trimmed 0)
+
+## D1-T2-off-chunk63 (cache off, TF_FLASHNEXT_CHUNK=63)
+info: flashnext: loop adapter <adapter>/ckpt_final.safetensors: layers [16, 32) 2 passes, 210 LoRAs, coda 8; 12 DeltaNet and 4 attention slots a stream more
+[tensorfold] CUDA sm_121 device 0 (NVIDIA GB10, memory shared with the host): model 75.37 GiB; 8 streams at once, 2.88 GiB each at a 65536-token window, of 27.8 GiB left after a 12.2 GiB reserve; prompts in passes of up to 63 rows, no prompt cache; own glue kernels
+[tensorfold] serving flash-next at on the test port (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 279.4s)
+
+## D2-T2-cache-nodraft (cache on, --no-drafts)
+info: flashnext: loop adapter <adapter>/ckpt_final.safetensors: layers [16, 32) 2 passes, 210 LoRAs, coda 8; 12 DeltaNet and 4 attention slots a stream more
+[tensorfold] CUDA sm_121 device 0 (NVIDIA GB10, memory shared with the host): model 75.29 GiB; 8 streams at once, 2.46 GiB each at a 65536-token window, of 27.5 GiB left after a 12.2 GiB reserve; prompts in passes of up to 3072 rows, a 7.8 GiB prompt cache; own glue kernels
+[tensorfold] serving flash-next at on the test port (sampling: greedy; drafts: off; context: 65536; loaded in 264.7s)
+info: prompt cache: 24 tokens, resumed at 0, kept 2; 2 states, 294 MiB and 0 MiB spare of 8009 MiB (hits 0, misses 1, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 59 tokens, resumed at 0, kept 2; 4 states, 591 MiB and 0 MiB spare of 8009 MiB (hits 0, misses 2, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 3316 tokens, resumed at 14, kept 1; 5 states, 857 MiB and 0 MiB spare of 8009 MiB (hits 1, misses 2, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 64 tokens, resumed at 0, kept 2; 7 states, 1154 MiB and 0 MiB spare of 8009 MiB (hits 1, misses 3, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 62 tokens, resumed at 0, kept 2; 9 states, 1450 MiB and 0 MiB spare of 8009 MiB (hits 1, misses 4, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 62 tokens, resumed at 0, kept 2; 11 states, 1747 MiB and 0 MiB spare of 8009 MiB (hits 1, misses 5, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 59 tokens, resumed at 52, kept 0; 11 states, 1747 MiB and 0 MiB spare of 8009 MiB (hits 2, misses 5, evicted 0, refused 0, failed 0, trimmed 0)
+
+## D3-T2-cache-again (cache on, default MTP)
+info: flashnext: loop adapter <adapter>/ckpt_final.safetensors: layers [16, 32) 2 passes, 210 LoRAs, coda 8; 12 DeltaNet and 4 attention slots a stream more
+[tensorfold] CUDA sm_121 device 0 (NVIDIA GB10, memory shared with the host): model 76.93 GiB; 8 streams at once, 2.94 GiB each at a 65536-token window, of 26.2 GiB left after a 12.2 GiB reserve; prompts in passes of up to 3072 rows, a 2.7 GiB prompt cache; own glue kernels
+[tensorfold] serving flash-next at on the test port (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 269.3s)
+info: prompt cache: 24 tokens, resumed at 0, kept 2; 2 states, 295 MiB and 0 MiB spare of 2743 MiB (hits 0, misses 1, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 59 tokens, resumed at 0, kept 2; 4 states, 591 MiB and 0 MiB spare of 2743 MiB (hits 0, misses 2, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 3316 tokens, resumed at 14, kept 1; 5 states, 865 MiB and 0 MiB spare of 2743 MiB (hits 1, misses 2, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 64 tokens, resumed at 0, kept 2; 7 states, 1162 MiB and 0 MiB spare of 2743 MiB (hits 1, misses 3, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 62 tokens, resumed at 0, kept 2; 9 states, 1458 MiB and 0 MiB spare of 2743 MiB (hits 1, misses 4, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 62 tokens, resumed at 0, kept 2; 11 states, 1755 MiB and 0 MiB spare of 2743 MiB (hits 1, misses 5, evicted 0, refused 0, failed 0, trimmed 0)
+info: prompt cache: 59 tokens, resumed at 52, kept 0; 11 states, 1755 MiB and 0 MiB spare of 2743 MiB (hits 2, misses 5, evicted 0, refused 0, failed 0, trimmed 0)

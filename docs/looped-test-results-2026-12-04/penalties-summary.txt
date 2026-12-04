@@ -1,0 +1,49 @@
+T=1 MTP, zero penalties: v0.6 == v0.5: PASS per request ['Y', 'Y', 'Y'] first diff [None, None, None]
+T=1, zero penalties: no-draft == MTP: PASS per request ['Y', 'Y', 'Y'] first diff [None, None, None]
+T=2 MTP, zero penalties: v0.6 == v0.5: PASS per request ['Y', 'Y', 'Y'] first diff [None, None, None]
+T=2, zero penalties: no-draft == MTP (informational, as in v0.5): PASS per request ['Y', 'Y', 'Y'] first diff [None, None, None]
+T=2 MTP, TF_FLASHNEXT_PENALTIES=0: v0.6 == v0.5: PASS per request ['Y', 'Y', 'Y'] first diff [None, None, None]
+T=1 penalized greedy: MTP == no-draft: PASS per request ['Y', 'Y', 'Y'] first diff [None, None, None]
+T=2 penalized greedy: MTP == no-draft: PASS per request ['Y', 'Y', 'Y'] first diff [None, None, None]
+T=1 penalized seeded sampling: MTP == no-draft: PASS per request ['Y', 'Y'] first diff [None, None]
+T=2 penalized seeded sampling: MTP == no-draft: PASS per request ['Y', 'Y'] first diff [None, None]
+T1-mtp: capabilities.penalties is true: PASS
+T1-mtp: penalties change greedy output on at least 2 of 3 prompts: PASS changed [True, True, True]
+T1-mtp: json_object + penalties returns parseable JSON: PASS HTTP 200 finish stop
+T1-mtp: frequency 1.0 cuts the most repeated token ('hello' x300): PASS top token count 282 -> 9
+T1-mtp: every penalized request HTTP 200: PASS 0 failed
+T2-mtp: capabilities.penalties is true: PASS
+T2-mtp: penalties change greedy output on at least 2 of 3 prompts: PASS changed [True, True, True]
+T2-mtp: json_object + penalties returns parseable JSON: PASS HTTP 200 finish stop
+T2-mtp: frequency 1.0 cuts the most repeated token ('hello' x300): PASS top token count 471 -> 10
+T2-mtp: every penalized request HTTP 200: PASS 0 failed
+T1-mtp: concurrent penalized stream == alone: PASS
+T1-mtp: concurrent unpenalized stream == alone: PASS
+T2-mtp: concurrent penalized stream == alone: PASS
+T2-mtp: concurrent unpenalized stream == alone: PASS
+T2-off: capabilities.penalties is false: PASS
+T2-off: presence_penalty 1.5 refused with HTTP 400: PASS
+T2-cache: penalized requests with the prompt cache all HTTP 200: PASS
+T2-cache: the repeated request starts from a kept state: DIFF (informational) cached_tokens None
+T2-cache: warm repeat == cold: PASS
+T2-cache: cold penalized == T2-mtp penalized (cache off): PASS
+
+speed (mean tok/s of the 512-token prompts; MTP acceptance accepted/drafted):
+  T1-v05-mtp  zero            92.0 tok/s   acceptance 834/1149 = 73%
+  T1-mtp      zero           103.0 tok/s   acceptance 834/1149 = 73%
+  T1-mtp      presence 1.5    90.8 tok/s   acceptance 830/1230 = 67%
+  T1-nodraft  zero            36.9 tok/s
+  T1-nodraft  presence 1.5    35.7 tok/s
+  T2-v05-mtp  zero            71.5 tok/s   acceptance 847/1183 = 72%
+  T2-mtp      zero            71.8 tok/s   acceptance 847/1183 = 72%
+  T2-mtp      presence 1.5    72.6 tok/s   acceptance 847/1200 = 71%
+  T2-nodraft  zero            24.3 tok/s
+  T2-nodraft  presence 1.5    23.9 tok/s
+  T2-off      zero            75.5 tok/s   acceptance 847/1183 = 72%
+  T2-cache    zero            75.4 tok/s   acceptance 847/1183 = 72%
+  T2-cache    presence 1.5    74.6 tok/s   acceptance 847/1200 = 71%
+  T1-mtp zero penalties vs v0.5: 1.119x
+  T1-mtp presence 1.5 vs zero: 0.882x
+  T2-mtp zero penalties vs v0.5: 1.004x
+  T2-mtp presence 1.5 vs zero: 1.012x
+RESULT PASS
