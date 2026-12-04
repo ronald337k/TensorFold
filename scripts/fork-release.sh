@@ -7,8 +7,12 @@
 #   scripts/fork-release.sh --version looped-adapter-vX.Y
 #   scripts/fork-release.sh --version looped-adapter-vX.Y --push
 #   scripts/fork-release.sh --version looped-adapter-vX.Y --repo /path/to/TensorFold --dry-run --skip-tests
+#   --allow-pr-findings: release even if lean_check/pr_check fail (recorded in the tag; not a PR candidate)
 #
-# See docs/RELEASING-FORK.md.
+# Every run scans all outgoing history for private info and AI trailers, and runs the upstream
+# lean_check.py and pr_check.py. Local deny list: $TF_FORK_PRIVATE_PATTERNS
+# (default ~/.config/tensorfold-fork/private-patterns, one ERE per line, never committed).
+# See docs/RELEASING-FORK.md, docs/recipes/SKILL.md, docs/pr/SKILL.md and docs/atc/SKILL.md.
 set -euo pipefail
 
 REQUIRED_NAME=ronald337k
@@ -25,9 +29,11 @@ DRY_RUN=0
 DO_PUSH=0
 SKIP_TESTS=0
 ALLOW_FORCE=0
+ALLOW_PR_FINDINGS=0
+PRIVATE_FILE=${TF_FORK_PRIVATE_PATTERNS:-$HOME/.config/tensorfold-fork/private-patterns}
 
 usage() {
-  sed -n '2,14p' "$0" | sed 's/^# \?//'
+  sed -n '2,17p' "$0" | sed 's/^# \?//'
 }
 
 log() { printf '%s\n' "$*"; }
@@ -42,6 +48,7 @@ while [ $# -gt 0 ]; do
     --push) DO_PUSH=1; shift ;;
     --skip-tests) SKIP_TESTS=1; shift ;;
     --allow-force) ALLOW_FORCE=1; shift ;;
+    --allow-pr-findings) ALLOW_PR_FINDINGS=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) die "unknown argument: $1" ;;
   esac
@@ -68,11 +75,8 @@ if [ -n "$REPO" ]; then
   REPO=$(cd "$REPO" && pwd)
 else
   SCRIPT_DIR=$(here)
-  if [ -d "$SCRIPT_DIR/../.git" ]; then
-    REPO=$(cd "$SCRIPT_DIR/.." && pwd)
-  else
-    die "not inside a TensorFold checkout; pass --repo /path/to/TensorFold"
-  fi
+  REPO=$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null) \
+    || die "not inside a TensorFold checkout; pass --repo /path/to/TensorFold"
 fi
 
 cd "$REPO"
@@ -152,6 +156,77 @@ if [ "$bad_identity" != 0 ]; then
 fi
 log "ok: $(git rev-list --count "$BASE"..HEAD) commit(s) since upstream base use $REQUIRED_NAME"
 
+# --- AI co-author and "Generated with" trailers ---
+ai_re='^[^:]+: *(co-authored-by:.*(claude|anthropic|copilot|openai|chatgpt|gpt-?[0-9]|codex|cursor|grok|gemini|devin|aider|noreply@|\[bot\])|(🤖 *)?generated (with|by) )'
+ai_hits=$( { git log --format='@@ %h%n%B' "$BASE"..HEAD; \
+  git for-each-ref --format='@@ %(refname:short)%n%(contents)' 'refs/tags/looped-adapter-*'; } \
+  | awk '/^@@ /{c=$2; next} {print c": "$0}' | grep -iE "$ai_re" || true)
+if [ -n "$ai_hits" ]; then
+  printf '%s\n' "$ai_hits"
+  die "AI co-author or 'Generated with' trailer in outgoing commits or tags; reword them before publishing"
+fi
+log "ok: no AI co-author or 'Generated with' trailers"
+
+# --- private info in all outgoing history (every commit's message and added lines, plus tag messages) ---
+outgoing=$(mktemp)
+private_tmp=$(mktemp)
+trap 'rm -f "$outgoing" "$private_tmp"' EXIT
+git log -p -U0 --no-color --no-ext-diff --no-textconv --format='@@commit %h%n%B' "$BASE"..HEAD -- \
+  | awk '/^@@commit /{c=$2; d=0; next} /^diff --git /{d=1; next}
+         d && /^\+\+\+ /{f=substr($0,7); next}
+         d && /^\+/{print c" "f": "substr($0,2); next} !d && NF {print c" message: "$0}' > "$outgoing"
+git for-each-ref --format='@@tag %(refname:short)%n%(contents)' 'refs/tags/looped-adapter-*' \
+  | awk '/^@@tag /{c=$2; next} NF {print c" tag: "$0}' >> "$outgoing"
+generic_re='/(home|Users)/[A-Za-z0-9._-]+|/root(/|$)|\b[A-Za-z0-9-]+\.(local|lan|internal|home\.arpa)\b'
+generic_re+='|(^|[^0-9.])(10\.[0-9]{1,3}\.[0-9]{1,3}|192\.168\.[0-9]{1,3}|172\.(1[6-9]|2[0-9]|3[01])\.[0-9]{1,3}'
+generic_re+='|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]{1,3})\.[0-9]{1,3}([^0-9.]|$)'
+generic_re+='|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|hf_[A-Za-z0-9]{20,}'
+generic_re+='|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[abprs]-[A-Za-z0-9-]{10,}'
+email_ok='users\.noreply\.github\.com$|@example\.(com|org|net)$'
+private_fail=0
+if grep -nE "$generic_re" "$outgoing"; then private_fail=1; fi
+if grep -oE '^[^ ]+ [^:]+: |[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' "$outgoing" \
+     | awk '/: $/{w=$0; next} {print w $0}' | grep -vE "$email_ok"; then private_fail=1; fi
+if [ -f "$PRIVATE_FILE" ]; then
+  grep -vE '^[[:space:]]*(#|$)' "$PRIVATE_FILE" > "$private_tmp" || true
+  if [ -s "$private_tmp" ] && grep -nE -f "$private_tmp" "$outgoing"; then private_fail=1; fi
+  log "local deny list: $(wc -l < "$private_tmp") pattern(s) from $PRIVATE_FILE"
+else
+  warn "no local deny list at $PRIVATE_FILE; add your machine names, user names and LAN hosts there"
+fi
+if [ "$private_fail" != 0 ]; then
+  die "private info in outgoing history (lines above). Use \$HOME, \${TF_HOST:-localhost} or documentation addresses, and rewrite before publishing."
+fi
+log "ok: no private info in $(git rev-list --count "$BASE"..HEAD) outgoing commit(s), their messages or looped tags"
+
+# --- upstream contributor checks: lean_check (base vs head, same checker) and pr_check ---
+pr_findings=""
+for t in tools/zig/lean_check.py tools/zig/lean_new.py tools/pr_check.py; do
+  [ -f "$t" ] || die "missing $t; sync from upstream before releasing"
+done
+lean_dir=$(mktemp -d)
+git worktree add -q --detach "$lean_dir/base" "$BASE"
+cp tools/zig/lean_check.py "$lean_dir/base/tools/zig/lean_check.py"
+(cd "$lean_dir/base" && python3 tools/zig/lean_check.py > "$lean_dir/base.txt" 2>&1 || true)
+python3 tools/zig/lean_check.py > "$lean_dir/head.txt" 2>&1 || true
+lean_rc=0
+lean_out=$(python3 tools/zig/lean_new.py "$lean_dir/base.txt" "$lean_dir/head.txt") || lean_rc=$?
+git worktree remove --force "$lean_dir/base"
+rm -rf "$lean_dir"
+printf '%s\n' "$lean_out"
+pr_rc=0
+python3 tools/pr_check.py --base "$UPSTREAM_REMOTE/main" || pr_rc=$?
+if [ "$lean_rc" != 0 ] || [ "$pr_rc" != 0 ]; then
+  pr_findings="$(printf '%s\n' "$lean_out" | tail -1); pr_check exit $pr_rc"
+  if [ "$ALLOW_PR_FINDINGS" = 1 ]; then
+    warn "lean/pr_check findings recorded in the tag (--allow-pr-findings): $pr_findings"
+  else
+    die "lean_check or pr_check failed ($pr_findings). Fix them, or pass --allow-pr-findings to record them in a fork-only release."
+  fi
+else
+  log "ok: lean_check zero new findings and pr_check passed"
+fi
+
 # --- tracked files ---
 if git grep -I -q -F "$PLACEHOLDER_EMAIL" HEAD -- .; then
   log "tracked-file fail: $PLACEHOLDER_EMAIL is present in:"
@@ -215,7 +290,7 @@ if [ -f zig/src/families/flashnext/cuda_penalties_test.zig ]; then
   if grep -q 'test-flashnext-.*penalt' zig/build/*.zig build.zig 2>/dev/null; then
     while IFS= read -r step; do
       TESTS+=("$step")
-    done < <(grep -o 'test-flashnext-[a-z0-9-]*penalt[a-z0-9-]*' zig/build/*.zig build.zig 2>/dev/null | sort -u)
+    done < <(grep -oh 'test-flashnext-[a-z0-9-]*penalt[a-z0-9-]*' zig/build/*.zig build.zig 2>/dev/null | sort -u)
   fi
 fi
 
@@ -261,7 +336,8 @@ tag_msg="looped-adapter release $VERSION
 
 upstream-base: $BASE
 upstream-describe: $(git describe --tags --always "$BASE")
-"
+${pr_findings:+pr-checks: $pr_findings (fork-only release, not a PR candidate)
+}"
 if git rev-parse --verify "refs/tags/$VERSION" >/dev/null 2>&1; then
   existing=$(git rev-parse "$VERSION^{}")
   if [ "$existing" != "$(git rev-parse HEAD)" ]; then
