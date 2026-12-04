@@ -3,7 +3,7 @@
 # Defaults: T=2, MTP on, context 262144, thinking on, official Qwen3.8-Flash-Next
 # thinking sampling (from generation_config.json / the model card), prompt cache on,
 # --loop-guard and --tool-think-close on, listen on all interfaces, port 18080,
-# tmux session tf-looped, binary v0.4-rc. At T=1 the adapter is not loaded (stock
+# tmux session tf-looped, binary v0.5-rc (graphs and keep-late on by default). At T=1 the adapter is not loaded (stock
 # model), so --loop-adapter is left off and the stock prompt cache serves. At T>=2
 # the prompt cache stays on only if a LOOP_PROMPT_CACHE file sits next to the
 # binary (the operator accepted this on 2026-12-03 despite a strict token-identity FAIL
@@ -50,7 +50,7 @@ HOST=${HOST:-0.0.0.0}
 CONTEXT=${CONTEXT:-262144}
 MAX_TOKENS=${MAX_TOKENS:-32768}
 SESSION=${SESSION:-tf-looped}
-BIN=${BIN:-$HOME/tf-setup/releases/v0.4-rc/tensorfold-native}
+BIN=${BIN:-$HOME/tf-setup/releases/v0.5-rc/tensorfold-native}
 ADAPTER=${ADAPTER:-$HOME/models/looped-adapter/ckpt_final.safetensors}
 SNAP=${SNAP:-$HOME/.cache/huggingface/hub/models--TensorFold--Qwen3.8-Flash-Next-MLX-4bit-MTP/snapshots/2b170fa6309d5d1ee380b35636075fac7945f286}
 LOGDIR=${LOGDIR:-$HOME/tf-setup/logs}

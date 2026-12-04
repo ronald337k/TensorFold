@@ -213,9 +213,10 @@ Same 4 greedy prompts as the earlier run (sky, first ten primes, fib function, R
 
 | v0.4-rc1 | tag `looped-adapter-v0.4-rc1` (release candidate; `v0.4` is tagged only after the Spark GPU kit passes) | v0.3.2 | Prompt cache with the adapter at every T (extra passes' slots in each state), refusal narrowed to `--learn-conversations` at T≥2, `start_looped.sh` cache on / adapter left off at T=1 / `--loop-guard` / `--tool-think-close` / API key file, host tests, `spark_cache_test.sh`. |
 | v0.4 | tag `looped-adapter-v0.4` | v0.4-rc2 | Released 2026-12-03 as the live setup: v0.4-rc binary (built from 2e39a6ba7; later commits change only tools/looped), `start_looped.sh` defaults T=2 + cache on + `--loop-guard` + `--tool-think-close`. The T=2 strict cache-identity gate was **waived by the operator** (see "v0.4 Spark results and the T=2 waiver"). |
-| v0.5-rc1 | tag `looped-adapter-v0.5-rc1` (release candidate; GPU kit `spark_v05_test.sh` not run yet) | v0.4 | T=2 speed: window, shared-window and rollback CUDA graphs with the adapter (`TF_FLASHNEXT_LOOP_GRAPHS`, default on) and pending DeltaNet rows at T≥2 with a log for each extra slot (`TF_FLASHNEXT_LOOP_LATE`, default on). T=1 unchanged. Host tests only. |
+| v0.5-rc1 | tag `looped-adapter-v0.5-rc1` | v0.4 | T=2 speed: window, shared-window and rollback CUDA graphs with the adapter (`TF_FLASHNEXT_LOOP_GRAPHS`, default on) and pending DeltaNet rows at T≥2 with a log for each extra slot (`TF_FLASHNEXT_LOOP_LATE`, default on). T=1 unchanged. |
+| v0.5 | tag `looped-adapter-v0.5` | v0.5-rc1 | Released 2026-12-03 as the live setup: Spark binary built from `df0980018` (sha256 `0c4d092d…`, `~/tf-setup/releases/v0.5-rc/tensorfold-native`), `start_looped.sh` defaults to that binary. Other defaults unchanged from v0.4 (T=2, cache on, `--loop-guard`, `--tool-think-close`, 262144 / 32768, thinking on, card sampling, 0.0.0.0:18080). GPU kit PASS (see below). |
 
-Release files: `/workspace/looped/releases/v0.1/`, `v0.2-mtp/`, and `v0.3/` (patches, bundle, SHA256SUMS, scripts, notes). Nothing pushed.
+Release files: `/workspace/looped/releases/v0.1/` through `v0.5/` (patches, bundle, SHA256SUMS, scripts, notes). Nothing pushed.
 
 ## MTP drafts with the adapter (v0.2)
 
@@ -416,7 +417,7 @@ Unchanged: the decode graph (`TF_FLASHNEXT_DECODE_GRAPH`) is still refused with 
 
 **Turning things off** without a rebuild: `TF_FLASHNEXT_LOOP_GRAPHS=0` (v0.4's eager windows and rollbacks at T≥2), `TF_FLASHNEXT_LOOP_LATE=0` (v0.4's replay). Set them when calling `start_looped.sh` (it writes them into the server wrapper, e.g. `TF_FLASHNEXT_LOOP_GRAPHS=0 ~/tf-setup/start_looped.sh`).
 
-### GPU kit (`spark_v05_test.sh`, not run yet)
+### GPU kit (`spark_v05_test.sh`) and live defaults
 
 Needs the GPU free (the live server stopped). It builds `looped-adapter-v0.5-rc1` into `~/tf-setup/releases/v0.5-rc/`, then runs 9 servers at `--context 65536`, greedy, thinking off, prompt cache off:
 - T1-v04-mtp, T1-mtp, T1-nodraft.
@@ -429,3 +430,7 @@ Each server answers 3 coding prompts at 256 tokens (identity) and 2 at 512 token
 - No graph cache fell back to eager in the graphs runs.
 
 T=2 MTP == no-draft is reported but does not gate. Time: build about 10–30 min plus 9 × about 5 min, roughly an hour. `--restart-after` starts the default server again at the end. A logits-level check of the T=2 chunk variance is not in the kit: the server has no logprobs (`logprobs: false`, roadmap item 11).
+
+**GPU kit result** (2026-12-03, America/Denver), results in `~/tf-setup/releases/v0.5-rc/results-20261203-0630/summary.txt`: **PASS**. All required identity checks passed (T=1 v0.5==v0.4 and MTP==no-draft; T=2 base==v0.4; graphs, late, and both == base; pair == alone; no capture failures). T=2 MTP==no-draft also passed (informational). Speed on 512-token prompts: T2-v04-mtp 68.4 tok/s, T2-base 71.3, T2-graphs 75.0, T2-late 72.3, T2-both 75.5 (1.10× v0.4) at the same 847/1183 (72%) acceptance. At the kit's 65536 context, T=2 still admitted 8 streams (2.87 GiB each, 2.94 GiB with keep-late).
+
+**v0.5 live defaults:** `BIN=~/tf-setup/releases/v0.5-rc/tensorfold-native` (graphs and keep-late on by the engine default; unset in the wrapper unless overridden). All other defaults are unchanged from v0.4, including the `LOOP_PROMPT_CACHE` gate (copy that file next to the v0.5-rc binary so the cache stays on at T=2).
