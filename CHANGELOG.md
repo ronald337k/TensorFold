@@ -2,6 +2,10 @@
 
 Each release's page on GitHub has its notes and measurements. See [the 1.0.0 release notes](docs/release-notes-1.0.0.md) for the native binary's supported models and migration details. For Desktop installers and changes awaiting a Desktop build, see the [Desktop changelog](app/CHANGELOG.md).
 
+## Looped-adapter fork
+
+The `looped-adapter` branch keeps its own dated history in [docs/looped-adapter-CHANGELOG.md](docs/looped-adapter-CHANGELOG.md). Upstream entries continue below and should not be mixed with fork-only work.
+
 ## Unreleased
 
 - Inkling 2 Mini EXL3 on Metal: `--parallel` lanes are capped to what the stream-state pool holds for short requests, so a 16 GB Mac at `--parallel 8` runs 5 lanes instead of failing extra streams with InklingStateFull; larger Macs keep every lane. Thanks @grantoverton.

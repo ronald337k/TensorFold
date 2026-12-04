@@ -9,6 +9,16 @@
 
 # TensorFold
 
+> **This is the [ronald337k](https://github.com/ronald337k/TensorFold) fork of [ashhart/TensorFold](https://github.com/ashhart/TensorFold).**
+> The `looped-adapter` branch adds recurrent-depth (looped) inference for Qwen3.8-Flash-Next with a custom adapter overlay. Stock TensorFold behavior is unchanged when the adapter is not loaded.
+>
+> - What changed, how to turn looping on, pinned model revisions, licenses, and measured results: [docs/looped-adapter.md](docs/looped-adapter.md)
+> - Fork changelog: [docs/looped-adapter-CHANGELOG.md](docs/looped-adapter-CHANGELOG.md)
+> - How future work is published to this fork (never to `origin`, no automatic PR): [docs/RELEASING-FORK.md](docs/RELEASING-FORK.md)
+>
+> Model weights are not in this repository. Download the pinned Hugging Face revisions with [`scripts/fetch-looped-deps.sh`](scripts/fetch-looped-deps.sh). This work is not on upstream `main`.
+
+
 TensorFold serves language models from a Zig binary on Apple Silicon and NVIDIA GPUs.
 The engine reads checkpoints, tokenizes requests and runs Metal or CUDA kernels directly.
 Serving needs no Python or MLX installation.

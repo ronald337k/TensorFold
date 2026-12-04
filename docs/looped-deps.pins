@@ -1,0 +1,11 @@
+# Machine-readable dependency pins for the looped-adapter fork.
+# Format, one record per non-comment line, whitespace-separated:
+#   kind  repo  revision  license_id
+# kind is "adapter" or "base".
+# license_id is the SPDX id when the card states one, otherwise the
+# license_name (or "other") exactly as published. See docs/looped-adapter.md
+# for the surrounding card fields and the fetch date.
+# scripts/fetch-looped-deps.sh and scripts/fork-release.sh parse this file.
+# Do not float to "main" or "latest".
+adapter  alesha-pro/Looped-Qwen3.8-Flash-Next  6dd1db3e9e66ae80e29cfc816f604cc0960e0cec  MIT
+base     TensorFold/Qwen3.8-Flash-Next-MLX-4bit-MTP  2b170fa6309d5d1ee380b35636075fac7945f286  Qwen-Community-1.0
