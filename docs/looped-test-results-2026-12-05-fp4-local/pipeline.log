@@ -1,0 +1,10 @@
+BINS_STAGED pr dc3c6e36e35e45adfcc65d225f4ffc68e7e98dcd main bf1a2eb229fca83bda61125122b22c4edd5a5033 8fb85d60b42deb88f0c6500879c68caa93ac7ddec8a7b70b79ab9d0b1d0d528d  bin/main/tensorfold-native 0f1acdd9734f60ca470c8d945afb42e8ceea738ab2b881fe8416ada2d9974dfa  bin/pr/tensorfold-native  13:39:03
+STOPPED_18080 apps=[] ports=[] avail=117G 13:39:18
+CONTRACT_LOOP rc=0 13:39:22
+CONTRACT_FLASHNEXT rc=1 13:41:02
+PARITY PARITY_DONE Fri Dec  4 02:44:44 PM MST 2026 14:44:44
+COMPARE RESULT PASS 14:44:44
+PERF_T1 VERDICT: WITHIN NOISE (median gap -0.16%, noise floor 0.28%, candidate better in 0 of 3 rounds, higher is better) 15:13:12
+PERF_T2 decode tok/s: 66.508 decode tok/s: 67.849 decode tok/s: 67.556  15:17:21
+MLX_PROBE MLX T2 chunk63 == default: PASS 5 cells 1024 tokens 15:35:38
+PIPELINE_DONE 15:35:38

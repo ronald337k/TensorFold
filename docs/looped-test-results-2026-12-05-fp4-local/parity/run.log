@@ -1,0 +1,432 @@
+[main-T1-mtp] start 13:41:02  
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 57.3s)
+[main-T1-mtp] capabilities.penalties = False
+[main-T1-mtp] identity 0: 256 tok, 72.0950517515146 tok/s, accepted 209/305, finish length
+[main-T1-mtp] identity 1: 256 tok, 56.21681283443646 tok/s, accepted 192/324, finish length
+[main-T1-mtp] identity 2: 256 tok, 74.79447659145431 tok/s, accepted 206/240, finish length
+[main-T1-mtp] speed 0: 512 tok, 78.75635203963104 tok/s, accepted 428/578, finish length
+[main-T1-mtp] speed 1: 512 tok, 82.30329704798187 tok/s, accepted 430/546, finish length
+[main-T1-mtp] seeded 0 seed 11: HTTP 200 192 tok 63.04730738303983 tok/s
+[main-T1-mtp] seeded 0 seed 12: HTTP 200 192 tok 63.959271528851446 tok/s
+[main-T1-mtp] seeded 1 seed 11: HTTP 200 192 tok 37.28709573225632 tok/s
+[main-T1-mtp] seeded 1 seed 12: HTTP 200 192 tok 40.59158592163955 tok/s
+[main-T1-mtp] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[main-T1-mtp] long 1: HTTP 200 prompt 13255 cached None 128 tok
+[main-T1-mtp:a] turn 1: prompt 12248 cached 0 ttft 5.981s 75 ids 'Each handler validates that the incoming request contains an'
+[main-T1-mtp:a] turn 2: prompt 18931 cached 0 ttft 9.503s 7 ids 'handler_12_3'
+[main-T1-mtp:a] turn 3: prompt 18989 cached 0 ttft 9.286s 96 ids '```python\nfrom flask import Flask, request, jsonify\n\ndef cre'
+[main-T1-mtp:a] turn 4: prompt 19050 cached 0 ttft 9.132s 96 ids '```python\nimport pytest\nfrom flask import Flask\n\ndef test_ha'
+[main-T1-mtp:a] repeat: cached 0 ttft 9.16s
+[main-T1-mtp:b] turn 1: prompt 12244 cached 0 ttft 5.899s 96 ids 'These handlers implement a series of 110 distinct routes tha'
+[main-T1-mtp:b] turn 2: prompt 18929 cached 0 ttft 9.201s 7 ids 'handler_24_3'
+[main-T1-mtp:b] turn 3: prompt 18987 cached 0 ttft 9.154s 96 ids '```python\nfrom flask import Flask, request, jsonify\n\ndef cre'
+[main-T1-mtp:b] turn 4: prompt 19048 cached 0 ttft 9.174s 96 ids '```python\nimport pytest\nfrom flask import Flask\n\ndef test_ha'
+[main-T1-mtp:b] repeat: cached 0 ttft 9.078s
+info: cuda_window_graph.HeadKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.Key graphs: 2 calls, 1 captured, 0 updated, 0 replayed, 1 held
+[main-T1-mtp] end 13:44:42
+[main-T1-nodraft] start 13:44:52  --no-drafts
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: off; context: 65536; loaded in 50.5s)
+[main-T1-nodraft] capabilities.penalties = False
+[main-T1-nodraft] identity 0: 256 tok, 25.019005184455423 tok/s, accepted 0/0, finish length
+[main-T1-nodraft] identity 1: 256 tok, 24.610721341160346 tok/s, accepted 0/0, finish length
+[main-T1-nodraft] identity 2: 256 tok, 25.096239368743625 tok/s, accepted 0/0, finish length
+[main-T1-nodraft] speed 0: 512 tok, 24.952502720631433 tok/s, accepted 0/0, finish length
+[main-T1-nodraft] speed 1: 512 tok, 25.0062923967279 tok/s, accepted 0/0, finish length
+[main-T1-nodraft] seeded 0 seed 11: HTTP 200 192 tok 24.98797146756563 tok/s
+[main-T1-nodraft] seeded 0 seed 12: HTTP 200 192 tok 24.982370575454 tok/s
+[main-T1-nodraft] seeded 1 seed 11: HTTP 200 192 tok 25.008004358435848 tok/s
+[main-T1-nodraft] seeded 1 seed 12: HTTP 200 192 tok 25.00097764948699 tok/s
+[main-T1-nodraft] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[main-T1-nodraft] long 1: HTTP 200 prompt 13255 cached None 128 tok
+[main-T1-nodraft] end 13:47:52
+[pr-T1-mtp] start 13:48:02  --loop-adapter ckpt_final.safetensors --loop-passes 1
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 55.5s)
+[pr-T1-mtp] capabilities.penalties = True
+[pr-T1-mtp] identity 0: 256 tok, 79.89104903615937 tok/s, accepted 209/305, finish length
+[pr-T1-mtp] identity 1: 256 tok, 62.395357602172275 tok/s, accepted 192/324, finish length
+[pr-T1-mtp] identity 2: 256 tok, 84.06702300178783 tok/s, accepted 206/240, finish length
+[pr-T1-mtp] speed 0: 512 tok, 86.90809231745335 tok/s, accepted 428/578, finish length
+[pr-T1-mtp] speed 1: 512 tok, 91.55390253632817 tok/s, accepted 430/546, finish length
+[pr-T1-mtp] penalized p=1.5 f=0.0 0: 256 tok, 80.91955114550757 tok/s, accepted 211/307, finish length
+[pr-T1-mtp] penalized p=0.0 f=0.5 1: 256 tok, 47.33744318066971 tok/s, accepted 173/334, finish length
+[pr-T1-mtp] penalized p=0.7 f=0.3 2: 256 tok, 69.31378769037983 tok/s, accepted 198/270, finish length
+[pr-T1-mtp] speed presence 1.5 0: 512 tok, 77.46799341252813 tok/s, accepted 420/631, finish length
+[pr-T1-mtp] speed presence 1.5 1: 512 tok, 74.00789499887075 tok/s, accepted 415/617, finish length
+[pr-T1-mtp] repeat (no penalty) 0: 512 tok, 133.47625075198064 tok/s, accepted 452/452, finish length
+[pr-T1-mtp] repeat (frequency 1.0) 0: 195 tok, 29.132077514082845 tok/s, accepted 68/354, finish stop
+[pr-T1-mtp] sampled p=1.5 f=0.0 0: 192 tok, 82.55142714144398 tok/s, accepted 156/197, finish length
+[pr-T1-mtp] sampled p=0.5 f=0.5 1: 192 tok, 74.71088476668432 tok/s, accepted 152/207, finish length
+[pr-T1-mtp] grammar + penalties: HTTP 200, JSON parses True, finish stop
+[pr-T1-mtp] pair 0 (penalties (1.5, 0.0)): == alone True, 56.159334508027605 tok/s
+[pr-T1-mtp] pair 1 (penalties (0.0, 0.0)): == alone True, 46.46363512882675 tok/s
+[pr-T1-mtp] seeded 0 seed 11: HTTP 200 192 tok 69.97430576830732 tok/s
+[pr-T1-mtp] seeded 0 seed 12: HTTP 200 192 tok 70.35131263904584 tok/s
+[pr-T1-mtp] seeded 1 seed 11: HTTP 200 192 tok 41.33535091628414 tok/s
+[pr-T1-mtp] seeded 1 seed 12: HTTP 200 192 tok 44.97649773126771 tok/s
+[pr-T1-mtp] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T1-mtp] long 1: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T1-mtp:a] turn 1: prompt 12248 cached 0 ttft 5.577s 75 ids 'Each handler validates that the incoming request contains an'
+[pr-T1-mtp:a] turn 2: prompt 18931 cached 0 ttft 8.855s 7 ids 'handler_12_3'
+[pr-T1-mtp:a] turn 3: prompt 18989 cached 0 ttft 8.918s 96 ids '```python\nfrom flask import Flask, request, jsonify\n\ndef cre'
+[pr-T1-mtp:a] turn 4: prompt 19050 cached 0 ttft 8.947s 96 ids '```python\nimport pytest\nfrom flask import Flask\n\ndef test_ha'
+[pr-T1-mtp:a] repeat: cached 0 ttft 8.97s
+[pr-T1-mtp:b] turn 1: prompt 12244 cached 0 ttft 5.6s 96 ids 'These handlers implement a series of 110 distinct routes tha'
+[pr-T1-mtp:b] turn 2: prompt 18929 cached 0 ttft 8.891s 7 ids 'handler_24_3'
+[pr-T1-mtp:b] turn 3: prompt 18987 cached 0 ttft 8.939s 96 ids '```python\nfrom flask import Flask, request, jsonify\n\ndef cre'
+[pr-T1-mtp:b] turn 4: prompt 19048 cached 0 ttft 8.976s 96 ids '```python\nimport pytest\nfrom flask import Flask\n\ndef test_ha'
+[pr-T1-mtp:b] repeat: cached 0 ttft 8.979s
+info: flashnext: --loop-passes 1 serves the stock model; ckpt_final.safetensors is not loaded
+info: cuda_window_graph.HeadKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.Key graphs: 2 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.HeadManyKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+[pr-T1-mtp] end 13:52:22
+[pr-T1-nodraft] start 13:52:32  --no-drafts --loop-adapter ckpt_final.safetensors --loop-passes 1
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: off; context: 65536; loaded in 48.3s)
+[pr-T1-nodraft] capabilities.penalties = True
+[pr-T1-nodraft] identity 0: 256 tok, 24.917077047326504 tok/s, accepted 0/0, finish length
+[pr-T1-nodraft] identity 1: 256 tok, 24.493182138140494 tok/s, accepted 0/0, finish length
+[pr-T1-nodraft] identity 2: 256 tok, 24.97101700475562 tok/s, accepted 0/0, finish length
+[pr-T1-nodraft] speed 0: 512 tok, 24.920275155695606 tok/s, accepted 0/0, finish length
+[pr-T1-nodraft] speed 1: 512 tok, 24.92458990939352 tok/s, accepted 0/0, finish length
+[pr-T1-nodraft] penalized p=1.5 f=0.0 0: 256 tok, 24.97841176113537 tok/s, accepted 0/0, finish length
+[pr-T1-nodraft] penalized p=0.0 f=0.5 1: 256 tok, 24.568062647417477 tok/s, accepted 0/0, finish length
+[pr-T1-nodraft] penalized p=0.7 f=0.3 2: 256 tok, 24.968114014696628 tok/s, accepted 0/0, finish length
+[pr-T1-nodraft] speed presence 1.5 0: 512 tok, 24.911337032956165 tok/s, accepted 0/0, finish length
+[pr-T1-nodraft] speed presence 1.5 1: 512 tok, 24.958665665618707 tok/s, accepted 0/0, finish length
+[pr-T1-nodraft] repeat (no penalty) 0: 512 tok, 24.819421631528556 tok/s, accepted 0/0, finish length
+[pr-T1-nodraft] repeat (frequency 1.0) 0: 195 tok, 25.034544160944158 tok/s, accepted 0/0, finish stop
+[pr-T1-nodraft] sampled p=1.5 f=0.0 0: 192 tok, 25.001168209036205 tok/s, accepted 0/0, finish length
+[pr-T1-nodraft] sampled p=0.5 f=0.5 1: 192 tok, 24.97617634016348 tok/s, accepted 0/0, finish length
+[pr-T1-nodraft] grammar + penalties: HTTP 200, JSON parses True, finish stop
+[pr-T1-nodraft] seeded 0 seed 11: HTTP 200 192 tok 24.949815989104756 tok/s
+[pr-T1-nodraft] seeded 0 seed 12: HTTP 200 192 tok 25.0059133617339 tok/s
+[pr-T1-nodraft] seeded 1 seed 11: HTTP 200 192 tok 25.019838763956166 tok/s
+[pr-T1-nodraft] seeded 1 seed 12: HTTP 200 192 tok 25.03079964541867 tok/s
+[pr-T1-nodraft] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T1-nodraft] long 1: HTTP 200 prompt 13255 cached None 128 tok
+info: flashnext: --loop-passes 1 serves the stock model; ckpt_final.safetensors is not loaded
+[pr-T1-nodraft] end 13:57:35
+[pr-stock-mtp] start 13:57:45  
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 53.0s)
+[pr-stock-mtp] capabilities.penalties = True
+[pr-stock-mtp] identity 0: 256 tok, 79.70535903182392 tok/s, accepted 209/305, finish length
+[pr-stock-mtp] identity 1: 256 tok, 62.12370572098829 tok/s, accepted 192/324, finish length
+[pr-stock-mtp] identity 2: 256 tok, 84.2807886260478 tok/s, accepted 206/240, finish length
+[pr-stock-mtp] speed 0: 512 tok, 86.51123432019281 tok/s, accepted 428/578, finish length
+[pr-stock-mtp] speed 1: 512 tok, 92.02450039624553 tok/s, accepted 430/546, finish length
+[pr-stock-mtp] seeded 0 seed 11: HTTP 200 192 tok 70.58342651722195 tok/s
+[pr-stock-mtp] seeded 0 seed 12: HTTP 200 192 tok 70.36528500149932 tok/s
+[pr-stock-mtp] seeded 1 seed 11: HTTP 200 192 tok 41.51196285562247 tok/s
+[pr-stock-mtp] seeded 1 seed 12: HTTP 200 192 tok 44.98661791909212 tok/s
+[pr-stock-mtp] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[pr-stock-mtp] long 1: HTTP 200 prompt 13255 cached None 128 tok
+info: cuda_window_graph.HeadKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.Key graphs: 2 calls, 1 captured, 0 updated, 0 replayed, 1 held
+[pr-stock-mtp] end 13:59:35
+[pr-T1-chunk] start 13:59:45 TF_FLASHNEXT_CHUNK=1000 --loop-adapter ckpt_final.safetensors --loop-passes 1
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 53.7s)
+[pr-T1-chunk] capabilities.penalties = True
+[pr-T1-chunk] identity 0: 256 tok, 79.51967082728106 tok/s, accepted 209/305, finish length
+[pr-T1-chunk] identity 1: 256 tok, 62.09600949572373 tok/s, accepted 192/324, finish length
+[pr-T1-chunk] identity 2: 256 tok, 82.90280557197285 tok/s, accepted 206/240, finish length
+[pr-T1-chunk] speed 0: 512 tok, 87.68034045882925 tok/s, accepted 428/578, finish length
+[pr-T1-chunk] speed 1: 512 tok, 92.08600948041578 tok/s, accepted 430/546, finish length
+[pr-T1-chunk] seeded 0 seed 11: HTTP 200 192 tok 70.15215413836007 tok/s
+[pr-T1-chunk] seeded 0 seed 12: HTTP 200 192 tok 70.03645993599604 tok/s
+[pr-T1-chunk] seeded 1 seed 11: HTTP 200 192 tok 41.32175147408193 tok/s
+[pr-T1-chunk] seeded 1 seed 12: HTTP 200 192 tok 44.907420471334795 tok/s
+[pr-T1-chunk] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T1-chunk] long 1: HTTP 200 prompt 13255 cached None 128 tok
+info: flashnext: --loop-passes 1 serves the stock model; ckpt_final.safetensors is not loaded
+info: cuda_window_graph.HeadKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.Key graphs: 2 calls, 1 captured, 0 updated, 0 replayed, 1 held
+[pr-T1-chunk] end 14:01:39
+[pr-T1-cache] start 14:01:49  --loop-adapter ckpt_final.safetensors --loop-passes 1
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 53.9s)
+[pr-T1-cache] capabilities.penalties = True
+[pr-T1-cache] identity 0: 256 tok, 79.86652788545129 tok/s, accepted 209/305, finish length
+[pr-T1-cache] identity 1: 256 tok, 62.085499175320145 tok/s, accepted 192/324, finish length
+[pr-T1-cache] identity 2: 256 tok, 84.27230708334304 tok/s, accepted 206/240, finish length
+[pr-T1-cache] speed 0: 512 tok, 87.18502033224541 tok/s, accepted 428/578, finish length
+[pr-T1-cache] speed 1: 512 tok, 91.76919890951504 tok/s, accepted 430/546, finish length
+[pr-T1-cache] penalized p=1.5 f=0.0 0: 256 tok, 83.73067184607484 tok/s, accepted 211/307, finish length
+[pr-T1-cache] penalized p=0.0 f=0.5 1: 256 tok, 51.15832772914417 tok/s, accepted 173/334, finish length
+[pr-T1-cache] penalized p=0.7 f=0.3 2: 256 tok, 74.06622666860815 tok/s, accepted 198/270, finish length
+[pr-T1-cache] speed presence 1.5 0: 512 tok, 80.47001737804513 tok/s, accepted 420/631, finish length
+[pr-T1-cache] speed presence 1.5 1: 512 tok, 78.71304411930772 tok/s, accepted 415/617, finish length
+[pr-T1-cache] repeat (no penalty) 0: 512 tok, 133.89749502999356 tok/s, accepted 452/452, finish length
+[pr-T1-cache] repeat (frequency 1.0) 0: 195 tok, 32.38948452104665 tok/s, accepted 68/354, finish stop
+[pr-T1-cache] sampled p=1.5 f=0.0 0: 192 tok, 85.26934082938757 tok/s, accepted 156/197, finish length
+[pr-T1-cache] sampled p=0.5 f=0.5 1: 192 tok, 77.3874721621309 tok/s, accepted 152/207, finish length
+[pr-T1-cache] grammar + penalties: HTTP 200, JSON parses True, finish stop
+[pr-T1-cache] cache repeat 0: 256 tok, 82.67742085015477 tok/s, accepted 211/307, finish length
+[pr-T1-cache] cache repeat 1: 256 tok, 83.28518752729288 tok/s, accepted 211/307, finish length
+[pr-T1-cache] cache turn 0: 192 tok, 53.36981772311362 tok/s, accepted 133/261, finish length
+[pr-T1-cache] cache turn 1: 192 tok, 54.00652965296429 tok/s, accepted 144/297, finish length
+[pr-T1-cache] seeded 0 seed 11: HTTP 200 192 tok 69.8876462890179 tok/s
+[pr-T1-cache] seeded 0 seed 12: HTTP 200 192 tok 70.20596108141295 tok/s
+[pr-T1-cache] seeded 1 seed 11: HTTP 200 192 tok 41.39118613746279 tok/s
+[pr-T1-cache] seeded 1 seed 12: HTTP 200 192 tok 44.844392227018474 tok/s
+[pr-T1-cache] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T1-cache] long 1: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T1-cache:a] turn 1: prompt 12248 cached 0 ttft 5.614s 75 ids 'Each handler validates that the incoming request contains an'
+[pr-T1-cache:a] turn 2: prompt 18931 cached 12241 ttft 3.347s 7 ids 'handler_12_3'
+[pr-T1-cache:a] turn 3: prompt 18989 cached 18924 ttft 0.267s 96 ids '```python\nfrom flask import Flask, request, jsonify\n\ndef cre'
+[pr-T1-cache:a] turn 4: prompt 19050 cached 18982 ttft 0.223s 96 ids '```python\nimport pytest\nfrom flask import Flask\n\ndef test_ha'
+[pr-T1-cache:a] repeat: cached 19043 ttft 0.1s
+[pr-T1-cache:b] turn 1: prompt 12244 cached 25 ttft 5.608s 96 ids 'These handlers implement a series of 110 distinct routes tha'
+[pr-T1-cache:b] turn 2: prompt 18929 cached 12237 ttft 4.397s 7 ids 'handler_24_3'
+[pr-T1-cache:b] turn 3: prompt 18987 cached 18922 ttft 0.235s 96 ids '```python\nfrom flask import Flask, request, jsonify\n\ndef cre'
+[pr-T1-cache:b] turn 4: prompt 19048 cached 18980 ttft 0.244s 96 ids '```python\nimport pytest\nfrom flask import Flask\n\ndef test_ha'
+[pr-T1-cache:b] repeat: cached 19041 ttft 0.101s
+info: flashnext: --loop-passes 1 serves the stock model; ckpt_final.safetensors is not loaded
+info: cuda_window_graph.HeadKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.Key graphs: 2 calls, 1 captured, 0 updated, 0 replayed, 1 held
+[pr-T1-cache] end 14:05:00
+[pr-T2-mtp] start 14:05:10  --loop-adapter ckpt_final.safetensors --loop-passes 2
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 54.0s)
+[pr-T2-mtp] capabilities.penalties = True
+[pr-T2-mtp] identity 0: 256 tok, 58.045611697636666 tok/s, accepted 212/303, finish length
+[pr-T2-mtp] identity 1: 256 tok, 58.526529940378126 tok/s, accepted 218/379, finish length
+[pr-T2-mtp] identity 2: 256 tok, 58.23639330518799 tok/s, accepted 211/282, finish length
+[pr-T2-mtp] speed 0: 512 tok, 68.16188947519316 tok/s, accepted 437/540, finish length
+[pr-T2-mtp] speed 1: 512 tok, 63.32477029517677 tok/s, accepted 430/569, finish length
+[pr-T2-mtp] penalized p=1.5 f=0.0 0: 256 tok, 61.188896222331444 tok/s, accepted 211/315, finish length
+[pr-T2-mtp] penalized p=0.0 f=0.5 1: 256 tok, 67.82719280829775 tok/s, accepted 221/339, finish length
+[pr-T2-mtp] penalized p=0.7 f=0.3 2: 256 tok, 55.91152388559815 tok/s, accepted 208/298, finish length
+[pr-T2-mtp] speed presence 1.5 0: 512 tok, 65.33964101939627 tok/s, accepted 431/585, finish length
+[pr-T2-mtp] speed presence 1.5 1: 512 tok, 64.09385111452536 tok/s, accepted 429/566, finish length
+[pr-T2-mtp] repeat (no penalty) 0: 512 tok, 90.20993731817055 tok/s, accepted 443/443, finish length
+[pr-T2-mtp] repeat (frequency 1.0) 0: 7 tok, 36.252002386904344 tok/s, accepted 4/10, finish stop
+[pr-T2-mtp] sampled p=1.5 f=0.0 0: 192 tok, 66.6231596970187 tok/s, accepted 159/185, finish length
+[pr-T2-mtp] sampled p=0.5 f=0.5 1: 192 tok, 60.437217602868564 tok/s, accepted 155/196, finish length
+[pr-T2-mtp] grammar + penalties: HTTP 200, JSON parses True, finish stop
+[pr-T2-mtp] pair 0 (penalties (1.5, 0.0)): == alone True, 38.79427683350768 tok/s
+[pr-T2-mtp] pair 1 (penalties (0.0, 0.0)): == alone True, 46.91023830702941 tok/s
+[pr-T2-mtp] seeded 0 seed 11: HTTP 200 192 tok 46.89100754812503 tok/s
+[pr-T2-mtp] seeded 0 seed 12: HTTP 200 192 tok 40.47370831679636 tok/s
+[pr-T2-mtp] seeded 1 seed 11: HTTP 200 192 tok 29.350516500915774 tok/s
+[pr-T2-mtp] seeded 1 seed 12: HTTP 200 192 tok 31.05673344472755 tok/s
+[pr-T2-mtp] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T2-mtp] long 1: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T2-mtp:a] turn 1: prompt 12248 cached 0 ttft 15.884s 96 ids 'These handlers are 110 nearly identical route functions (`ha'
+[pr-T2-mtp:a] turn 2: prompt 18931 cached 0 ttft 24.744s 9 ids '`handler_12_3`'
+[pr-T2-mtp:a] turn 3: prompt 18989 cached 0 ttft 24.836s 96 ids '```python\nfrom flask import Flask, request, jsonify\n\ndef cre'
+[pr-T2-mtp:a] turn 4: prompt 19050 cached 0 ttft 24.949s 96 ids '```python\nimport pytest\nfrom app import create_app\n\nclass Mo'
+[pr-T2-mtp:a] repeat: cached 0 ttft 24.978s
+[pr-T2-mtp:b] turn 1: prompt 12244 cached 0 ttft 15.918s 96 ids 'These handlers implement 110 nearly identical routes (0–109)'
+[pr-T2-mtp:b] turn 2: prompt 18929 cached 0 ttft 24.789s 9 ids '`handler_24_3`'
+[pr-T2-mtp:b] turn 3: prompt 18987 cached 0 ttft 24.873s 96 ids '```python\nfrom flask import Flask, request, jsonify\n\ndef cre'
+[pr-T2-mtp:b] turn 4: prompt 19048 cached 0 ttft 25.004s 96 ids '```python\nimport pytest\nfrom app import create_app\n\n@pytest.'
+[pr-T2-mtp:b] repeat: cached 0 ttft 25.001s
+info: flashnext: loop adapter ckpt_final.safetensors: layers [16, 32) 2 passes, 210 LoRAs, coda 8; 12 DeltaNet and 4 attention slots a stream more
+info: cuda_window_graph.HeadKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.Key graphs: 2 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.HeadManyKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+[pr-T2-mtp] end 14:12:49
+[pr-T2-nodraft] start 14:12:59  --no-drafts --loop-adapter ckpt_final.safetensors --loop-passes 2
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: off; context: 65536; loaded in 50.2s)
+[pr-T2-nodraft] capabilities.penalties = True
+[pr-T2-nodraft] identity 0: 256 tok, 17.41010927015256 tok/s, accepted 0/0, finish length
+[pr-T2-nodraft] identity 1: 256 tok, 17.095565360325917 tok/s, accepted 0/0, finish length
+[pr-T2-nodraft] identity 2: 256 tok, 17.318671367343644 tok/s, accepted 0/0, finish length
+[pr-T2-nodraft] speed 0: 512 tok, 17.2938253927531 tok/s, accepted 0/0, finish length
+[pr-T2-nodraft] speed 1: 512 tok, 17.374417536303426 tok/s, accepted 0/0, finish length
+[pr-T2-nodraft] penalized p=1.5 f=0.0 0: 256 tok, 17.384828050306343 tok/s, accepted 0/0, finish length
+[pr-T2-nodraft] penalized p=0.0 f=0.5 1: 256 tok, 17.071241521887817 tok/s, accepted 0/0, finish length
+[pr-T2-nodraft] penalized p=0.7 f=0.3 2: 256 tok, 17.36609830859488 tok/s, accepted 0/0, finish length
+[pr-T2-nodraft] speed presence 1.5 0: 512 tok, 17.340579680014937 tok/s, accepted 0/0, finish length
+[pr-T2-nodraft] speed presence 1.5 1: 512 tok, 17.34357184191292 tok/s, accepted 0/0, finish length
+[pr-T2-nodraft] repeat (no penalty) 0: 512 tok, 17.252745093759188 tok/s, accepted 0/0, finish length
+[pr-T2-nodraft] repeat (frequency 1.0) 0: 7 tok, 17.052791509001295 tok/s, accepted 0/0, finish stop
+[pr-T2-nodraft] sampled p=1.5 f=0.0 0: 192 tok, 17.335033633784402 tok/s, accepted 0/0, finish length
+[pr-T2-nodraft] sampled p=0.5 f=0.5 1: 192 tok, 17.35425334324405 tok/s, accepted 0/0, finish length
+[pr-T2-nodraft] grammar + penalties: HTTP 200, JSON parses True, finish stop
+[pr-T2-nodraft] seeded 0 seed 11: HTTP 200 192 tok 17.366444044007988 tok/s
+[pr-T2-nodraft] seeded 0 seed 12: HTTP 200 192 tok 17.34694750570119 tok/s
+[pr-T2-nodraft] seeded 1 seed 11: HTTP 200 192 tok 17.361656811201737 tok/s
+[pr-T2-nodraft] seeded 1 seed 12: HTTP 200 192 tok 17.350071421650764 tok/s
+[pr-T2-nodraft] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T2-nodraft] long 1: HTTP 200 prompt 13255 cached None 128 tok
+info: flashnext: loop adapter ckpt_final.safetensors: layers [16, 32) 2 passes, 210 LoRAs, coda 8; 12 DeltaNet and 4 attention slots a stream more
+[pr-T2-nodraft] end 14:20:03
+[pr-T2-graphs0] start 14:20:13 TF_FLASHNEXT_LOOP_GRAPHS=0 --loop-adapter ckpt_final.safetensors --loop-passes 2
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 55.0s)
+[pr-T2-graphs0] capabilities.penalties = True
+[pr-T2-graphs0] identity 0: 256 tok, 60.61871613715051 tok/s, accepted 212/303, finish length
+[pr-T2-graphs0] identity 1: 256 tok, 60.07455601540697 tok/s, accepted 218/379, finish length
+[pr-T2-graphs0] identity 2: 256 tok, 60.1831426558613 tok/s, accepted 211/282, finish length
+[pr-T2-graphs0] speed 0: 512 tok, 68.34186869531575 tok/s, accepted 437/540, finish length
+[pr-T2-graphs0] speed 1: 512 tok, 64.38261772368926 tok/s, accepted 430/569, finish length
+[pr-T2-graphs0] penalized p=1.5 f=0.0 0: 256 tok, 59.01227130629395 tok/s, accepted 211/315, finish length
+[pr-T2-graphs0] penalized p=0.0 f=0.5 1: 256 tok, 66.35899572458254 tok/s, accepted 221/339, finish length
+[pr-T2-graphs0] penalized p=0.7 f=0.3 2: 256 tok, 56.03135529408167 tok/s, accepted 208/298, finish length
+[pr-T2-graphs0] speed presence 1.5 0: 512 tok, 63.58277853316186 tok/s, accepted 431/585, finish length
+[pr-T2-graphs0] speed presence 1.5 1: 512 tok, 63.26775518417676 tok/s, accepted 429/566, finish length
+[pr-T2-graphs0] repeat (no penalty) 0: 512 tok, 85.11963394061223 tok/s, accepted 443/443, finish length
+[pr-T2-graphs0] repeat (frequency 1.0) 0: 7 tok, 34.786196211191864 tok/s, accepted 4/10, finish stop
+[pr-T2-graphs0] sampled p=1.5 f=0.0 0: 192 tok, 64.57402747289423 tok/s, accepted 159/185, finish length
+[pr-T2-graphs0] sampled p=0.5 f=0.5 1: 192 tok, 58.28726408939759 tok/s, accepted 155/196, finish length
+[pr-T2-graphs0] grammar + penalties: HTTP 200, JSON parses True, finish stop
+[pr-T2-graphs0] pair 0 (penalties (1.5, 0.0)): == alone True, 24.124387893786256 tok/s
+[pr-T2-graphs0] pair 1 (penalties (0.0, 0.0)): == alone True, 46.64975357714962 tok/s
+[pr-T2-graphs0] seeded 0 seed 11: HTTP 200 192 tok 47.743942702117415 tok/s
+[pr-T2-graphs0] seeded 0 seed 12: HTTP 200 192 tok 40.6574086364051 tok/s
+[pr-T2-graphs0] seeded 1 seed 11: HTTP 200 192 tok 29.891726197193584 tok/s
+[pr-T2-graphs0] seeded 1 seed 12: HTTP 200 192 tok 31.04365609398357 tok/s
+[pr-T2-graphs0] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T2-graphs0] long 1: HTTP 200 prompt 13255 cached None 128 tok
+info: flashnext: loop adapter ckpt_final.safetensors: layers [16, 32) 2 passes, 210 LoRAs, coda 8; 12 DeltaNet and 4 attention slots a stream more
+info: cuda_window_graph.HeadKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.HeadManyKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+[pr-T2-graphs0] end 14:23:48
+[pr-T2-late0] start 14:23:58 TF_FLASHNEXT_LOOP_LATE=0 --loop-adapter ckpt_final.safetensors --loop-passes 2
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 54.7s)
+[pr-T2-late0] capabilities.penalties = True
+[pr-T2-late0] identity 0: 256 tok, 60.77880855533263 tok/s, accepted 212/303, finish length
+[pr-T2-late0] identity 1: 256 tok, 60.243579107039146 tok/s, accepted 218/379, finish length
+[pr-T2-late0] identity 2: 256 tok, 61.50314121396685 tok/s, accepted 211/282, finish length
+[pr-T2-late0] speed 0: 512 tok, 70.63422797441604 tok/s, accepted 437/540, finish length
+[pr-T2-late0] speed 1: 512 tok, 67.15126327184548 tok/s, accepted 430/569, finish length
+[pr-T2-late0] penalized p=1.5 f=0.0 0: 256 tok, 61.03307588506467 tok/s, accepted 211/315, finish length
+[pr-T2-late0] penalized p=0.0 f=0.5 1: 256 tok, 68.04522922837864 tok/s, accepted 221/339, finish length
+[pr-T2-late0] penalized p=0.7 f=0.3 2: 256 tok, 57.85800592647586 tok/s, accepted 208/298, finish length
+[pr-T2-late0] speed presence 1.5 0: 512 tok, 66.13651693365618 tok/s, accepted 431/585, finish length
+[pr-T2-late0] speed presence 1.5 1: 512 tok, 66.14843663407521 tok/s, accepted 429/566, finish length
+[pr-T2-late0] repeat (no penalty) 0: 512 tok, 90.06631606646401 tok/s, accepted 443/443, finish length
+[pr-T2-late0] repeat (frequency 1.0) 0: 7 tok, 36.10209137128848 tok/s, accepted 4/10, finish stop
+[pr-T2-late0] sampled p=1.5 f=0.0 0: 192 tok, 66.4443130574057 tok/s, accepted 159/185, finish length
+[pr-T2-late0] sampled p=0.5 f=0.5 1: 192 tok, 60.58122732005764 tok/s, accepted 155/196, finish length
+[pr-T2-late0] grammar + penalties: HTTP 200, JSON parses True, finish stop
+[pr-T2-late0] pair 0 (penalties (1.5, 0.0)): == alone True, 24.053783276880804 tok/s
+[pr-T2-late0] pair 1 (penalties (0.0, 0.0)): == alone True, 46.125043063900314 tok/s
+[pr-T2-late0] seeded 0 seed 11: HTTP 200 192 tok 49.61424409590956 tok/s
+[pr-T2-late0] seeded 0 seed 12: HTTP 200 192 tok 42.59402741828747 tok/s
+[pr-T2-late0] seeded 1 seed 11: HTTP 200 192 tok 31.57786941186107 tok/s
+[pr-T2-late0] seeded 1 seed 12: HTTP 200 192 tok 32.75399427577683 tok/s
+[pr-T2-late0] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T2-late0] long 1: HTTP 200 prompt 13255 cached None 128 tok
+info: flashnext: loop adapter ckpt_final.safetensors: layers [16, 32) 2 passes, 210 LoRAs, coda 8; 12 DeltaNet and 4 attention slots a stream more
+info: cuda_window_graph.HeadKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.Key graphs: 2 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.RollbackKey graphs: 4 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.HeadManyKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+[pr-T2-late0] end 14:27:30
+[pr-T2-off] start 14:27:40 TF_FLASHNEXT_PENALTIES=0 --loop-adapter ckpt_final.safetensors --loop-passes 2
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 54.7s)
+[pr-T2-off] capabilities.penalties = False
+[pr-T2-off] identity 0: 256 tok, 61.20024788548403 tok/s, accepted 212/303, finish length
+[pr-T2-off] identity 1: 256 tok, 60.91543171864371 tok/s, accepted 218/379, finish length
+[pr-T2-off] identity 2: 256 tok, 62.286287595085376 tok/s, accepted 211/282, finish length
+[pr-T2-off] speed 0: 512 tok, 70.97505186939085 tok/s, accepted 437/540, finish length
+[pr-T2-off] speed 1: 512 tok, 67.33264905828169 tok/s, accepted 430/569, finish length
+[pr-T2-off] presence_penalty 1.5 with TF_FLASHNEXT_PENALTIES=0: HTTP 400
+[pr-T2-off] seeded 0 seed 11: HTTP 200 192 tok 50.39818323510287 tok/s
+[pr-T2-off] seeded 0 seed 12: HTTP 200 192 tok 43.19590402380154 tok/s
+[pr-T2-off] seeded 1 seed 11: HTTP 200 192 tok 31.850950051338796 tok/s
+[pr-T2-off] seeded 1 seed 12: HTTP 200 192 tok 33.199287438444394 tok/s
+[pr-T2-off] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T2-off] long 1: HTTP 200 prompt 13255 cached None 128 tok
+info: flashnext: loop adapter ckpt_final.safetensors: layers [16, 32) 2 passes, 210 LoRAs, coda 8; 12 DeltaNet and 4 attention slots a stream more
+info: cuda_window_graph.HeadKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.Key graphs: 2 calls, 1 captured, 0 updated, 0 replayed, 1 held
+[tensorfold] refused chatcmpl-9fb68edd1dfdfa3bb8e3561d0872e4dc: presence_penalty and frequency_penalty are not supported by backend 'cuda': send 0 or leave them out
+[pr-T2-off] end 14:30:12
+[pr-T2-cache] start 14:30:22  --loop-adapter ckpt_final.safetensors --loop-passes 2
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 53.5s)
+[pr-T2-cache] capabilities.penalties = True
+[pr-T2-cache] identity 0: 256 tok, 61.09530353456033 tok/s, accepted 212/303, finish length
+[pr-T2-cache] identity 1: 256 tok, 60.9709205353765 tok/s, accepted 218/379, finish length
+[pr-T2-cache] identity 2: 256 tok, 62.06526678991264 tok/s, accepted 211/282, finish length
+[pr-T2-cache] speed 0: 512 tok, 70.59141057328821 tok/s, accepted 437/540, finish length
+[pr-T2-cache] speed 1: 512 tok, 67.41605012861598 tok/s, accepted 430/569, finish length
+[pr-T2-cache] penalized p=1.5 f=0.0 0: 256 tok, 61.74348227816792 tok/s, accepted 211/315, finish length
+[pr-T2-cache] penalized p=0.0 f=0.5 1: 256 tok, 69.00180971127509 tok/s, accepted 221/339, finish length
+[pr-T2-cache] penalized p=0.7 f=0.3 2: 256 tok, 58.139827160293905 tok/s, accepted 208/298, finish length
+[pr-T2-cache] speed presence 1.5 0: 512 tok, 66.2561799570168 tok/s, accepted 431/585, finish length
+[pr-T2-cache] speed presence 1.5 1: 512 tok, 66.13437630894458 tok/s, accepted 429/566, finish length
+[pr-T2-cache] repeat (no penalty) 0: 512 tok, 89.4069575999604 tok/s, accepted 443/443, finish length
+[pr-T2-cache] repeat (frequency 1.0) 0: 7 tok, 36.10704721279863 tok/s, accepted 4/10, finish stop
+[pr-T2-cache] sampled p=1.5 f=0.0 0: 192 tok, 67.92983745318509 tok/s, accepted 159/185, finish length
+[pr-T2-cache] sampled p=0.5 f=0.5 1: 192 tok, 61.21013826506883 tok/s, accepted 155/196, finish length
+[pr-T2-cache] grammar + penalties: HTTP 200, JSON parses True, finish stop
+[pr-T2-cache] cache repeat 0: 256 tok, 61.136664005643425 tok/s, accepted 211/315, finish length
+[pr-T2-cache] cache repeat 1: 256 tok, 61.634217142418876 tok/s, accepted 211/315, finish length
+[pr-T2-cache] cache turn 0: 192 tok, 60.22564709774455 tok/s, accepted 161/272, finish length
+[pr-T2-cache] cache turn 1: 192 tok, 61.48548485231024 tok/s, accepted 162/227, finish length
+[pr-T2-cache] seeded 0 seed 11: HTTP 200 192 tok 50.30003940586725 tok/s
+[pr-T2-cache] seeded 0 seed 12: HTTP 200 192 tok 43.2301394912162 tok/s
+[pr-T2-cache] seeded 1 seed 11: HTTP 200 192 tok 32.132823371945214 tok/s
+[pr-T2-cache] seeded 1 seed 12: HTTP 200 192 tok 33.1531792581113 tok/s
+[pr-T2-cache] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T2-cache] long 1: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T2-cache:a] turn 1: prompt 12248 cached 0 ttft 16.084s 96 ids 'These handlers are 110 nearly identical route functions (`ha'
+[pr-T2-cache:a] turn 2: prompt 18931 cached 12241 ttft 9.03s 9 ids '`handler_12_3`'
+[pr-T2-cache:a] turn 3: prompt 18989 cached 18924 ttft 0.429s 96 ids '```python\nfrom flask import Flask, request, jsonify\n\ndef cre'
+[pr-T2-cache:a] turn 4: prompt 19050 cached 18982 ttft 0.428s 96 ids '```python\nimport pytest\nfrom app import create_app\n\nclass Mo'
+[pr-T2-cache:a] repeat: cached 19043 ttft 0.16s
+[pr-T2-cache:b] turn 1: prompt 12244 cached 0 ttft 16.097s 96 ids 'These handlers implement 110 nearly identical routes (0–109)'
+[pr-T2-cache:b] turn 2: prompt 18929 cached 12237 ttft 9.009s 9 ids '`handler_24_3`'
+[pr-T2-cache:b] turn 3: prompt 18987 cached 18922 ttft 0.438s 96 ids '```python\nfrom flask import Flask, request, jsonify\n\ndef cre'
+[pr-T2-cache:b] turn 4: prompt 19048 cached 18980 ttft 0.428s 96 ids '```python\nimport pytest\nfrom app import create_app\n\n@pytest.'
+[pr-T2-cache:b] repeat: cached 19041 ttft 0.161s
+info: flashnext: loop adapter ckpt_final.safetensors: layers [16, 32) 2 passes, 210 LoRAs, coda 8; 12 DeltaNet and 4 attention slots a stream more
+info: cuda_window_graph.HeadKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.Key graphs: 2 calls, 1 captured, 0 updated, 0 replayed, 1 held
+[pr-T2-cache] end 14:34:42
+[pr-T2-chunk] start 14:34:52 TF_FLASHNEXT_CHUNK=1000 --loop-adapter ckpt_final.safetensors --loop-passes 2
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 52.8s)
+[pr-T2-chunk] capabilities.penalties = True
+[pr-T2-chunk] identity 0: 256 tok, 61.453072236911815 tok/s, accepted 212/303, finish length
+[pr-T2-chunk] identity 1: 256 tok, 60.450193542637926 tok/s, accepted 218/379, finish length
+[pr-T2-chunk] identity 2: 256 tok, 62.08436049929601 tok/s, accepted 211/282, finish length
+[pr-T2-chunk] speed 0: 512 tok, 70.52905502087025 tok/s, accepted 437/540, finish length
+[pr-T2-chunk] speed 1: 512 tok, 67.14558158562357 tok/s, accepted 430/569, finish length
+[pr-T2-chunk] seeded 0 seed 11: HTTP 200 192 tok 50.42473868853636 tok/s
+[pr-T2-chunk] seeded 0 seed 12: HTTP 200 192 tok 43.28296572415599 tok/s
+[pr-T2-chunk] seeded 1 seed 11: HTTP 200 192 tok 31.945586883163703 tok/s
+[pr-T2-chunk] seeded 1 seed 12: HTTP 200 192 tok 33.05703623232275 tok/s
+[pr-T2-chunk] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T2-chunk] long 1: HTTP 200 prompt 13255 cached None 128 tok
+info: flashnext: loop adapter ckpt_final.safetensors: layers [16, 32) 2 passes, 210 LoRAs, coda 8; 12 DeltaNet and 4 attention slots a stream more
+info: cuda_window_graph.HeadKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.Key graphs: 2 calls, 1 captured, 0 updated, 0 replayed, 1 held
+[pr-T2-chunk] end 14:37:26
+[pr-T1-chunk63] start 14:37:36 TF_FLASHNEXT_CHUNK=63 TF_FLASHNEXT_CHUNK_SOLO=63 --loop-adapter ckpt_final.safetensors --loop-passes 1
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 51.8s)
+[pr-T1-chunk63] capabilities.penalties = True
+[pr-T1-chunk63] identity 0: 256 tok, 79.6437972084899 tok/s, accepted 209/305, finish length
+[pr-T1-chunk63] identity 1: 256 tok, 62.89162353468076 tok/s, accepted 192/324, finish length
+[pr-T1-chunk63] identity 2: 256 tok, 83.03241044616298 tok/s, accepted 206/240, finish length
+[pr-T1-chunk63] speed 0: 512 tok, 87.05436733710351 tok/s, accepted 428/578, finish length
+[pr-T1-chunk63] speed 1: 512 tok, 91.43850992597288 tok/s, accepted 430/546, finish length
+[pr-T1-chunk63] seeded 0 seed 11: HTTP 200 192 tok 69.68807404251183 tok/s
+[pr-T1-chunk63] seeded 0 seed 12: HTTP 200 192 tok 69.58050456235853 tok/s
+[pr-T1-chunk63] seeded 1 seed 11: HTTP 200 192 tok 41.495222907216814 tok/s
+[pr-T1-chunk63] seeded 1 seed 12: HTTP 200 192 tok 44.84921289572665 tok/s
+[pr-T1-chunk63] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T1-chunk63] long 1: HTTP 200 prompt 13255 cached None 128 tok
+info: flashnext: --loop-passes 1 serves the stock model; ckpt_final.safetensors is not loaded
+info: cuda_window_graph.HeadKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.Key graphs: 5 calls, 1 captured, 0 updated, 0 replayed, 1 held
+[pr-T1-chunk63] end 14:40:33
+[pr-T2-chunk63] start 14:40:43 TF_FLASHNEXT_CHUNK=63 TF_FLASHNEXT_CHUNK_SOLO=63 --loop-adapter ckpt_final.safetensors --loop-passes 2
+[tensorfold] serving flash-next at http://127.0.0.1:18081/v1 (sampling: greedy; drafts: MTP + copies, draft KV 134283264 bytes, bf16, per stream at maximum context; context: 65536; loaded in 52.9s)
+[pr-T2-chunk63] capabilities.penalties = True
+[pr-T2-chunk63] identity 0: 256 tok, 61.57382808909024 tok/s, accepted 212/303, finish length
+[pr-T2-chunk63] identity 1: 256 tok, 61.13846575805218 tok/s, accepted 218/379, finish length
+[pr-T2-chunk63] identity 2: 256 tok, 61.089083312655774 tok/s, accepted 211/282, finish length
+[pr-T2-chunk63] speed 0: 512 tok, 70.50766910661257 tok/s, accepted 437/540, finish length
+[pr-T2-chunk63] speed 1: 512 tok, 67.11805173773294 tok/s, accepted 430/569, finish length
+[pr-T2-chunk63] seeded 0 seed 11: HTTP 200 192 tok 50.470627876638176 tok/s
+[pr-T2-chunk63] seeded 0 seed 12: HTTP 200 192 tok 43.316862997290315 tok/s
+[pr-T2-chunk63] seeded 1 seed 11: HTTP 200 192 tok 32.083697951612294 tok/s
+[pr-T2-chunk63] seeded 1 seed 12: HTTP 200 192 tok 33.21200715857932 tok/s
+[pr-T2-chunk63] long 0: HTTP 200 prompt 13255 cached None 128 tok
+[pr-T2-chunk63] long 1: HTTP 200 prompt 13255 cached None 128 tok
+info: flashnext: loop adapter ckpt_final.safetensors: layers [16, 32) 2 passes, 210 LoRAs, coda 8; 12 DeltaNet and 4 attention slots a stream more
+info: cuda_window_graph.HeadKey graphs: 3 calls, 1 captured, 0 updated, 0 replayed, 1 held
+info: cuda_window_graph.Key graphs: 5 calls, 1 captured, 0 updated, 0 replayed, 1 held
+[pr-T2-chunk63] end 14:44:34
+PARITY_DONE Fri Dec  4 02:44:44 PM MST 2026

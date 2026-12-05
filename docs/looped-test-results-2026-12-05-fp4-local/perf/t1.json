@@ -1,0 +1,382 @@
+{
+  "tool": "ab_bench",
+  "format": 1,
+  "commands": {
+    "base": "bash perf_one.sh main",
+    "candidate": "bash perf_one.sh pr"
+  },
+  "metric": {
+    "name": "capture group 1 of regex decode tok/s: ([0-9.]+)",
+    "regex": "decode tok/s: ([0-9.]+)",
+    "higher_is_better": true
+  },
+  "protocol": {
+    "warmup": 1,
+    "aa_rounds": 2,
+    "rounds": 3,
+    "round_order": [
+      "base",
+      "candidate",
+      "candidate",
+      "base"
+    ],
+    "timeout": 900.0,
+    "cooldown": 10.0,
+    "require": null
+  },
+  "runs": [
+    {
+      "seq": 1,
+      "phase": "warmup",
+      "round": 1,
+      "position": 1,
+      "slot": "base",
+      "command": "base",
+      "value": 81.262,
+      "wall_seconds": 67.8924065460451
+    },
+    {
+      "seq": 2,
+      "phase": "warmup",
+      "round": 1,
+      "position": 2,
+      "slot": "candidate",
+      "command": "candidate",
+      "value": 86.041,
+      "wall_seconds": 68.98272097099107
+    },
+    {
+      "seq": 3,
+      "phase": "noise",
+      "round": 1,
+      "position": 1,
+      "slot": "fake-base",
+      "command": "base",
+      "value": 85.813,
+      "wall_seconds": 69.05446921603289
+    },
+    {
+      "seq": 4,
+      "phase": "noise",
+      "round": 1,
+      "position": 2,
+      "slot": "fake-candidate",
+      "command": "base",
+      "value": 86.295,
+      "wall_seconds": 66.93744506104849
+    },
+    {
+      "seq": 5,
+      "phase": "noise",
+      "round": 1,
+      "position": 3,
+      "slot": "fake-candidate",
+      "command": "base",
+      "value": 86.075,
+      "wall_seconds": 67.00699443102349
+    },
+    {
+      "seq": 6,
+      "phase": "noise",
+      "round": 1,
+      "position": 4,
+      "slot": "fake-base",
+      "command": "base",
+      "value": 86.197,
+      "wall_seconds": 69.07276128302328
+    },
+    {
+      "seq": 7,
+      "phase": "noise",
+      "round": 2,
+      "position": 1,
+      "slot": "fake-base",
+      "command": "base",
+      "value": 85.964,
+      "wall_seconds": 67.08550811209716
+    },
+    {
+      "seq": 8,
+      "phase": "noise",
+      "round": 2,
+      "position": 2,
+      "slot": "fake-candidate",
+      "command": "base",
+      "value": 85.93,
+      "wall_seconds": 67.0228463630192
+    },
+    {
+      "seq": 9,
+      "phase": "noise",
+      "round": 2,
+      "position": 3,
+      "slot": "fake-candidate",
+      "command": "base",
+      "value": 86.022,
+      "wall_seconds": 67.06087290507276
+    },
+    {
+      "seq": 10,
+      "phase": "noise",
+      "round": 2,
+      "position": 4,
+      "slot": "fake-base",
+      "command": "base",
+      "value": 86.476,
+      "wall_seconds": 69.09517764893826
+    },
+    {
+      "seq": 11,
+      "phase": "comparison",
+      "round": 1,
+      "position": 1,
+      "slot": "base",
+      "command": "base",
+      "value": 86.534,
+      "wall_seconds": 67.04611655895133
+    },
+    {
+      "seq": 12,
+      "phase": "comparison",
+      "round": 1,
+      "position": 2,
+      "slot": "candidate",
+      "command": "candidate",
+      "value": 86.106,
+      "wall_seconds": 67.04746123903897
+    },
+    {
+      "seq": 13,
+      "phase": "comparison",
+      "round": 1,
+      "position": 3,
+      "slot": "candidate",
+      "command": "candidate",
+      "value": 86.36,
+      "wall_seconds": 69.05730693996884
+    },
+    {
+      "seq": 14,
+      "phase": "comparison",
+      "round": 1,
+      "position": 4,
+      "slot": "base",
+      "command": "base",
+      "value": 86.322,
+      "wall_seconds": 69.06628674501553
+    },
+    {
+      "seq": 15,
+      "phase": "comparison",
+      "round": 2,
+      "position": 1,
+      "slot": "base",
+      "command": "base",
+      "value": 86.161,
+      "wall_seconds": 69.05746683198959
+    },
+    {
+      "seq": 16,
+      "phase": "comparison",
+      "round": 2,
+      "position": 2,
+      "slot": "candidate",
+      "command": "candidate",
+      "value": 86.289,
+      "wall_seconds": 69.09647815895732
+    },
+    {
+      "seq": 17,
+      "phase": "comparison",
+      "round": 2,
+      "position": 3,
+      "slot": "candidate",
+      "command": "candidate",
+      "value": 86.065,
+      "wall_seconds": 67.00697991705965
+    },
+    {
+      "seq": 18,
+      "phase": "comparison",
+      "round": 2,
+      "position": 4,
+      "slot": "base",
+      "command": "base",
+      "value": 86.477,
+      "wall_seconds": 69.09159450500738
+    },
+    {
+      "seq": 19,
+      "phase": "comparison",
+      "round": 3,
+      "position": 1,
+      "slot": "base",
+      "command": "base",
+      "value": 86.464,
+      "wall_seconds": 67.06855733704288
+    },
+    {
+      "seq": 20,
+      "phase": "comparison",
+      "round": 3,
+      "position": 2,
+      "slot": "candidate",
+      "command": "candidate",
+      "value": 86.494,
+      "wall_seconds": 67.0603269910207
+    },
+    {
+      "seq": 21,
+      "phase": "comparison",
+      "round": 3,
+      "position": 3,
+      "slot": "candidate",
+      "command": "candidate",
+      "value": 86.684,
+      "wall_seconds": 68.99429578194395
+    },
+    {
+      "seq": 22,
+      "phase": "comparison",
+      "round": 3,
+      "position": 4,
+      "slot": "base",
+      "command": "base",
+      "value": 86.714,
+      "wall_seconds": 69.03004282398615
+    }
+  ],
+  "noise": {
+    "rounds": [
+      {
+        "round": 1,
+        "order": [
+          "fake-base",
+          "fake-candidate",
+          "fake-candidate",
+          "fake-base"
+        ],
+        "values": [
+          85.813,
+          86.295,
+          86.075,
+          86.197
+        ],
+        "means": {
+          "fake-base": 86.005,
+          "fake-candidate": 86.185
+        },
+        "gap_pct": 0.20929015754898767
+      },
+      {
+        "round": 2,
+        "order": [
+          "fake-base",
+          "fake-candidate",
+          "fake-candidate",
+          "fake-base"
+        ],
+        "values": [
+          85.964,
+          85.93,
+          86.022,
+          86.476
+        ],
+        "means": {
+          "fake-base": 86.22,
+          "fake-candidate": 85.976
+        },
+        "gap_pct": -0.2829969844583621
+      }
+    ],
+    "floor_pct": 0.2829969844583621
+  },
+  "comparison": {
+    "rounds": [
+      {
+        "round": 1,
+        "order": [
+          "base",
+          "candidate",
+          "candidate",
+          "base"
+        ],
+        "values": [
+          86.534,
+          86.106,
+          86.36,
+          86.322
+        ],
+        "means": {
+          "base": 86.428,
+          "candidate": 86.233
+        },
+        "gap_pct": -0.22562132642198499,
+        "better": "base"
+      },
+      {
+        "round": 2,
+        "order": [
+          "base",
+          "candidate",
+          "candidate",
+          "base"
+        ],
+        "values": [
+          86.161,
+          86.289,
+          86.065,
+          86.477
+        ],
+        "means": {
+          "base": 86.319,
+          "candidate": 86.17699999999999
+        },
+        "gap_pct": -0.1645060762983933,
+        "better": "base"
+      },
+      {
+        "round": 3,
+        "order": [
+          "base",
+          "candidate",
+          "candidate",
+          "base"
+        ],
+        "values": [
+          86.464,
+          86.494,
+          86.684,
+          86.714
+        ],
+        "means": {
+          "base": 86.589,
+          "candidate": 86.589
+        },
+        "gap_pct": 0.0,
+        "better": "tie"
+      }
+    ],
+    "median_gap_pct": -0.1645060762983933,
+    "candidate_better_rounds": 0,
+    "base_better_rounds": 2
+  },
+  "verdict": "WITHIN NOISE",
+  "requirement_met": null,
+  "machine": {
+    "platform": "Linux-6.17.0-1014-nvidia-aarch64-with-glibc2.39",
+    "python": "3.12.3",
+    "cpu_count": 20,
+    "load_average_before": [
+      1.04,
+      1.44,
+      1.43
+    ],
+    "load_average_after": [
+      1.68,
+      1.67,
+      1.55
+    ]
+  },
+  "warnings": []
+}

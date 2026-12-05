@@ -1,0 +1,3 @@
+decode tok/s: 66.508
+decode tok/s: 67.849
+decode tok/s: 67.556

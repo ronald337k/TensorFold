@@ -1,0 +1,131 @@
+N/A  cuda affine4 MLP128 replacement bits: cluster path needs sm_90 or newer, this GPU is sm_121
+N/A  cuda affine4 MLP128 FP64: cluster path needs sm_90 or newer, this GPU is sm_121
+PASS nonfinite cuda nGPT rows tf_l2_rows (a loop's exit: bf16(l2(h))): the stated rule holds: outputs equal the float64 reference's bytes
+PASS repeat cuda nGPT rows tf_l2_rows (a loop's exit: bf16(l2(h))): five runs byte-identical (81920 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda nGPT rows tf_l2_rows (a loop's exit: bf16(l2(h))): 6 shapes exact by its own check (worst 0.000 of the bound), 0 edges refused by the kernel
+PASS sums cuda nGPT rows tf_l2_rows (a loop's exit: bf16(l2(h))): within its bound at k 2560; fp16 sums would miss 85x, bf16 0.5x (an output follows its sums of squares as ss^-1/2 through bf16 rounding points, so a bf16 sum's scale error cancels in the row's norm, and an fp16 sum overflows to a zero output)
+PASS nonfinite cuda nGPT rows tf_l2_rows with its add (a loop's entry: bf16(l2(bf16(state + input)))): the stated rule holds: outputs equal the float64 reference's bytes
+PASS repeat cuda nGPT rows tf_l2_rows with its add (a loop's entry: bf16(l2(bf16(state + input)))): five runs byte-identical (81920 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda nGPT rows tf_l2_rows with its add (a loop's entry: bf16(l2(bf16(state + input)))): 6 shapes exact by its own check (worst 0.000 of the bound), 0 edges refused by the kernel
+PASS sums cuda nGPT rows tf_l2_rows with its add (a loop's entry: bf16(l2(bf16(state + input)))): within its bound at k 2560; fp16 sums would miss 85x, bf16 0.6x (an output follows its sums of squares as ss^-1/2 through bf16 rounding points, so a bf16 sum's scale error cancels in the row's norm, and an fp16 sum overflows to a zero output)
+PASS nonfinite cuda moe combine tf_moe_combine (fp16 rows into fp16, the generic loop): 4 non-finite and 20476 finite outputs match the float64 classes
+PASS repeat cuda moe combine tf_moe_combine (fp16 rows into fp16, the generic loop): five runs byte-identical (81920 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda moe combine tf_moe_combine (fp16 rows into fp16, the generic loop): 13 shapes within the float64 bound (worst 0.997 of the bound), 0 edges refused by the kernel
+PASS sums cuda moe combine tf_moe_combine (fp16 rows into fp16, the generic loop): exact sums at k 9, where fp16 sums would miss by infx and bf16 by 13930x
+PASS nonfinite inkling2 loop tf_ink2_loop_messages (two normalized banks, post-dot 1/48, four roles): the stated rule holds: outputs equal the float64 reference's bytes
+PASS repeat inkling2 loop tf_ink2_loop_messages (two normalized banks, post-dot 1/48, four roles): five runs byte-identical (442368 bytes), inputs and guards untouched, no overlap
+PASS shapes inkling2 loop tf_ink2_loop_messages (two normalized banks, post-dot 1/48, four roles): 3 shapes exact by its own check (worst 0.000 of the bound), 0 edges refused by the kernel
+PASS sums inkling2 loop tf_ink2_loop_messages (two normalized banks, post-dot 1/48, four roles): exact sums at k 2304, where fp16 sums would miss by 838860x and bf16 by 1104x
+FAIL shapes control: inkling2 loop messages with both previous-pass inputs wired to bank zero: at 1x110592x2304: row 0 core 0 role 0 col 0: -1.1651962e0 where 3.7962574e-1 is due
+PASS nonfinite inkling2 loop tf_ink2_loop_gate_down + _up (BF16 down input/zeta, FP32 F/G tanh and four output steps): the stated rule holds: outputs equal the float64 reference's bytes
+PASS repeat inkling2 loop tf_ink2_loop_gate_down + _up (BF16 down input/zeta, FP32 F/G tanh and four output steps): five runs byte-identical (9216 bytes), inputs and guards untouched, no overlap
+PASS shapes inkling2 loop tf_ink2_loop_gate_down + _up (BF16 down input/zeta, FP32 F/G tanh and four output steps): 3 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+PASS sums inkling2 loop tf_ink2_loop_gate_down + _up (BF16 down input/zeta, FP32 F/G tanh and four output steps): exact sums at k 4608, where fp16 sums would miss by 3355443x and bf16 by 3355443x
+FAIL shapes control: inkling2 loop rank-64 gate up half with forget weights again instead of gain: at 1x2304x4608 its bytes differ from tf_ink2_loop_gate's from byte 0
+FAIL shapes control: inkling2 loop rank-64 gate down half launched for 16 of its 32 rank pairs: at 1x2304x4608 its bytes differ from tf_ink2_loop_gate's from byte 0
+PASS nonfinite inkling2 loop tf_ink2_loop_project_qkv + decode qkv_rows1/4/16 + prompt project_qkv_prompt (distinct q/k/v inputs): the stated rule holds: outputs equal the float64 reference's bytes
+PASS repeat inkling2 loop tf_ink2_loop_project_qkv + decode qkv_rows1/4/16 + prompt project_qkv_prompt (distinct q/k/v inputs): five runs byte-identical (10240 bytes), inputs and guards untouched, no overlap
+PASS shapes inkling2 loop tf_ink2_loop_project_qkv + decode qkv_rows1/4/16 + prompt project_qkv_prompt (distinct q/k/v inputs): 15 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+PASS sums inkling2 loop tf_ink2_loop_project_qkv + decode qkv_rows1/4/16 + prompt project_qkv_prompt (distinct q/k/v inputs): exact sums at k 2304, where fp16 sums would miss by 142167250640632720000000000000000000000000000x and bf16 by 1236297561943541400000000000000000000000000000x
+FAIL shapes control: inkling2 loop decode QKV (tf_ink2_loop_qkv_rows4/16) told one row fewer than it holds: at 3x3072x2304 its bytes differ from tf_ink2_loop_project_qkv's from byte 12288
+FAIL shapes control: inkling2 loop prompt QKV (tf_ink2_loop_project_qkv_prompt) missing q's last 32-column slice: at 130x96x64 its bytes differ from tf_ink2_loop_project_qkv's from byte 0
+PASS nonfinite inkling2 loop tf_ink2_loop_ar (FP32 partial, FP32 unnormalized output): the stated rule holds: outputs equal the float64 reference's bytes
+PASS repeat inkling2 loop tf_ink2_loop_ar (FP32 partial, FP32 unnormalized output): five runs byte-identical (9216 bytes), inputs and guards untouched, no overlap
+PASS shapes inkling2 loop tf_ink2_loop_ar (FP32 partial, FP32 unnormalized output): 3 shapes exact by its own check (worst 0.000 of the bound), 0 edges refused by the kernel
+PASS sums inkling2 loop tf_ink2_loop_ar (FP32 partial, FP32 unnormalized output): exact sums at k 3, where fp16 sums would miss by 860370x and bf16 by 927x
+PASS nonfinite inkling2 loop tf_ink2_loop_ar (BF16 partial, FP32 unnormalized output): the stated rule holds: outputs equal the float64 reference's bytes
+PASS repeat inkling2 loop tf_ink2_loop_ar (BF16 partial, FP32 unnormalized output): five runs byte-identical (9216 bytes), inputs and guards untouched, no overlap
+PASS shapes inkling2 loop tf_ink2_loop_ar (BF16 partial, FP32 unnormalized output): 3 shapes exact by its own check (worst 0.000 of the bound), 0 edges refused by the kernel
+PASS sums inkling2 loop tf_ink2_loop_ar (BF16 partial, FP32 unnormalized output): exact sums at k 3, where fp16 sums would miss by 860370x and bf16 by 927x
+FAIL shapes control: inkling2 loop raw AR omitting its second completed block: at 16x128x3: query 0 row 0 col 0: -3.4361762e-1 where -2.5152484e-1 is due
+PASS nonfinite inkling2 loop tf_ink2_loop_round_bf16 (global dynamic taps, BF16 then FP32): the stated rule holds: outputs equal the float64 reference's bytes
+PASS repeat inkling2 loop tf_ink2_loop_round_bf16 (global dynamic taps, BF16 then FP32): five runs byte-identical (9216 bytes), inputs and guards untouched, no overlap
+PASS shapes inkling2 loop tf_ink2_loop_round_bf16 (global dynamic taps, BF16 then FP32): 2 shapes exact by its own check (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums inkling2 loop tf_ink2_loop_round_bf16 (global dynamic taps, BF16 then FP32): declares none sums
+FAIL shapes control: inkling2 loop dynamic taps leave the final value unrounded: at 1x2304x1: tap 2303: -nan where 1.31875e1 is due
+PASS nonfinite inkling2 loop tf_ink2_loop_gate_down_roles + _up_roles (3 message gates): the stated rule holds: outputs equal the float64 reference's bytes
+PASS repeat inkling2 loop tf_ink2_loop_gate_down_roles + _up_roles (3 message gates): five runs byte-identical (27648 bytes), inputs and guards untouched, no overlap
+PASS shapes inkling2 loop tf_ink2_loop_gate_down_roles + _up_roles (3 message gates): 12 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+PASS sums inkling2 loop tf_ink2_loop_gate_down_roles + _up_roles (3 message gates): exact sums at k 4608, where fp16 sums would miss by 3355443x and bf16 by 5592405x
+FAIL shapes control: inkling2 loop gate roles sharing one zeta scratch: at 1x2304x4608 its bytes differ from tf_ink2_loop_gate_down + _up's from byte 0
+PASS nonfinite inkling2 loop prompt gate down, BF16 zeta bytes and pinned host reduction: the stated rule holds: outputs equal the float64 reference's bytes
+PASS repeat inkling2 loop prompt gate down, BF16 zeta bytes and pinned host reduction: five runs byte-identical (8192 bytes), inputs and guards untouched, no overlap
+PASS shapes inkling2 loop prompt gate down, BF16 zeta bytes and pinned host reduction: 7 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums inkling2 loop prompt gate down, BF16 zeta bytes and pinned host reduction: declares none sums
+FAIL shapes control: inkling2 loop prompt gate down with its final weight slice zeroed: at 129x257x514 its bytes differ from tf_ink2_loop_gate_down (256 threads per row and rank pair)'s from byte 0
+PASS nonfinite cuda flashnext fn_loop_rms (each stream's RMS norm into fp32 rows, and its RMS): 2568 non-finite and 48652 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_rms (each stream's RMS norm into fp32 rows, and its RMS): five runs byte-identical (40976 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_rms (each stream's RMS norm into fp32 rows, and its RMS): 7 shapes within the float64 bound (worst 0.161 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext fn_loop_rms (each stream's RMS norm into fp32 rows, and its RMS): exact sums at k 2560, where fp16 sums would miss by infx and bf16 by 6462x
+PASS nonfinite cuda flashnext fn_loop_down_bf16 (a LoRA's down step over bf16 rows): 64 non-finite and 16 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_down_bf16 (a LoRA's down step over bf16 rows): five runs byte-identical (64 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_down_bf16 (a LoRA's down step over bf16 rows): 9 shapes within the float64 bound (worst 0.046 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext fn_loop_down_bf16 (a LoRA's down step over bf16 rows): exact sums at k 20480, where fp16 sums would miss by 1456821589x and bf16 by 4278190080x
+PASS nonfinite cuda flashnext fn_loop_down_f32 (a LoRA's down step over fp32 rows): 64 non-finite and 16 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_down_f32 (a LoRA's down step over fp32 rows): five runs byte-identical (64 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_down_f32 (a LoRA's down step over fp32 rows): 9 shapes within the float64 bound (worst 0.057 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext fn_loop_down_f32 (a LoRA's down step over fp32 rows): exact sums at k 20480, where fp16 sums would miss by 1290962621x and bf16 by 4025544945x
+PASS nonfinite cuda flashnext fn_loop_up_bf16 (a LoRA's delta added into bf16 columns): 10240 non-finite and 2560 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_up_bf16 (a LoRA's delta added into bf16 columns): five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_up_bf16 (a LoRA's delta added into bf16 columns): 9 shapes within the float64 bound (worst 0.990 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext fn_loop_up_bf16 (a LoRA's delta added into bf16 columns): within its bound at k 128; fp16 sums would miss infx, bf16 1.0x (the delta is rounded to bf16 before it meets the bf16 row, which hides how its rank terms were summed)
+PASS nonfinite cuda flashnext fn_loop_up_f32 (a LoRA's delta added into fp32 columns): 10240 non-finite and 2560 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_up_f32 (a LoRA's delta added into fp32 columns): five runs byte-identical (10240 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_up_f32 (a LoRA's delta added into fp32 columns): 9 shapes within the float64 bound (worst 0.311 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext fn_loop_up_f32 (a LoRA's delta added into fp32 columns): exact sums at k 128, where fp16 sums would miss by infx and bf16 by 68163x
+PASS nonfinite cuda flashnext fn_loop_up_f32 (a LoRA's delta stored as fp32 columns): 10240 non-finite and 2560 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_up_f32 (a LoRA's delta stored as fp32 columns): five runs byte-identical (10240 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_up_f32 (a LoRA's delta stored as fp32 columns): 9 shapes within the float64 bound (worst 0.173 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext fn_loop_up_f32 (a LoRA's delta stored as fp32 columns): exact sums at k 128, where fp16 sums would miss by infx and bf16 by 138310x
+PASS nonfinite cuda flashnext fn_loop_entry (the workspace entry onto the anchor): 5 non-finite and 51195 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_entry (the workspace entry onto the anchor): five runs byte-identical (20480 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_entry (the workspace entry onto the anchor): 3 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_loop_entry (the workspace entry onto the anchor): declares none sums
+PASS nonfinite cuda flashnext fn_loop_mixer (the cross-pass mixer on the streams in place): 5 non-finite and 51195 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_mixer (the cross-pass mixer on the streams in place): five runs byte-identical (20480 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_mixer (the cross-pass mixer on the streams in place): 3 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_loop_mixer (the cross-pass mixer on the streams in place): declares none sums
+PASS nonfinite cuda flashnext fn_loop_swiglu (the shared expert's bf16 act rows): 5 non-finite and 3195 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_swiglu (the shared expert's bf16 act rows): five runs byte-identical (1280 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_swiglu (the shared expert's bf16 act rows): 3 shapes within the float64 bound (worst 0.927 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_loop_swiglu (the shared expert's bf16 act rows): declares none sums
+PASS nonfinite cuda flashnext fn_loop_swiglu (the act's 32-wide group sums): 4 non-finite and 96 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_swiglu (the act's 32-wide group sums): five runs byte-identical (80 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_swiglu (the act's 32-wide group sums): 3 shapes within the float64 bound (worst 0.334 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext fn_loop_swiglu (the act's 32-wide group sums): within its bound at k 32; fp16 sums would miss 0x, bf16 0.4x (its terms are bf16-rounded products, a rounding the bound allows, so fp16 and bf16 sums cannot be told apart)
+PASS nonfinite cuda flashnext fn_loop_widen (bf16 rows into fp32 rows): 5 non-finite and 12795 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_widen (bf16 rows into fp32 rows): five runs byte-identical (10240 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_widen (bf16 rows into fp32 rows): 7 shapes within the float64 bound (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_loop_widen (bf16 rows into fp32 rows): declares none sums
+FAIL shapes control: loop down_bf16 launched one input short: at 1x16x2560 output 0 is 7.905779e-1 where float64 gives 7.856438e-1: 108.04 of its bound
+FAIL shapes control: loop up_f32 launched one rank term short: at 1x2560x16 output 0 is 4.311904e-2 where float64 gives 4.376572e-2: 2511.07 of its bound
+FAIL shapes control: loop rms launched over one column fewer: at 1x2560x2560 output 0 is -2.096885e-1 where float64 gives -2.097127e-1: 62.57 of its bound
+FAIL repeat control: loop up_f32 adds onto the last run's columns: 4 of 4 repeats differ from the first run's bytes, first at byte 0
+PASS limits live sm_121 most shared bytes a block (opt-in): the driver says 101376, the table 101376
+PASS limits live sm_121 threads a block: the driver says 1024, the table 1024
+PASS limits live inkling2_loop_math tf_ink2_loop_ar: 512 threads launched, the driver allows 512; 40 registers, 656 + 0 shared bytes (recorded 40, 656)
+PASS limits live inkling2_loop_math tf_ink2_loop_messages: 256 threads launched, the driver allows 256; 36 registers, 272 + 0 shared bytes (recorded 36, 272)
+PASS limits live inkling2_loop_math tf_ink2_loop_gate: 256 threads launched, the driver allows 256; 36 registers, 392 + 0 shared bytes (recorded 36, 392)
+PASS limits live inkling2_loop_math tf_ink2_loop_gate_down: 256 threads launched, the driver allows 256; 31 registers, 264 + 0 shared bytes (recorded 31, 264)
+PASS limits live inkling2_loop_math tf_ink2_loop_gate_down_roles: 256 threads launched, the driver allows 256; 31 registers, 264 + 0 shared bytes (recorded 31, 264)
+PASS limits live inkling2_loop_math tf_ink2_loop_gate_up: 64 threads launched, the driver allows 64; 46 registers, 256 + 0 shared bytes (recorded 46, 256)
+PASS limits live inkling2_loop_math tf_ink2_loop_gate_up_roles: 64 threads launched, the driver allows 64; 48 registers, 256 + 0 shared bytes (recorded 48, 256)
+PASS limits live inkling2_loop_math tf_ink2_loop_project_qkv: 256 threads launched, the driver allows 256; 42 registers, 2048 + 0 shared bytes (recorded 42, 2048)
+PASS limits live inkling2_loop_math tf_ink2_loop_project_qkv_prompt: 256 threads launched, the driver allows 256; 79 registers, 24576 + 0 shared bytes (recorded 79, 24576)
+PASS limits live inkling2_loop_math tf_ink2_loop_qkv_rows1: 32 threads launched, the driver allows 32; 86 registers, 4736 + 0 shared bytes (recorded 86, 4736)
+PASS limits live inkling2_loop_math tf_ink2_loop_qkv_rows4: 32 threads launched, the driver allows 32; 90 registers, 5120 + 0 shared bytes (recorded 90, 5120)
+PASS limits live inkling2_loop_math tf_ink2_loop_qkv_rows16: 32 threads launched, the driver allows 32; 103 registers, 6656 + 0 shared bytes (recorded 103, 6656)
+PASS limits live inkling2_loop_math tf_ink2_loop_round_bf16: 256 threads launched, the driver allows 256; 10 registers, 0 + 0 shared bytes (recorded 10, 0)
+PASS limits live inkling2_loop_math tf_ink2_loop_gate_down_prompt: 256 threads launched, the driver allows 256; 40 registers, 10248 + 0 shared bytes (recorded 40, 10248)
+PASS limits live inkling2_loop_math tf_ink2_loop_gate_down_prompt_roles: 256 threads launched, the driver allows 256; 40 registers, 10248 + 0 shared bytes (recorded 40, 10248)
+PASS limits live flashnext_loop fn_loop_rms: 256 threads launched, the driver allows 256; 30 registers, 32 + 0 shared bytes (recorded 30, 32)
+PASS limits live flashnext_loop fn_loop_down_bf16: 256 threads launched, the driver allows 256; 24 registers, 32 + 0 shared bytes (recorded 24, 32)
+PASS limits live flashnext_loop fn_loop_down_f32: 256 threads launched, the driver allows 256; 24 registers, 32 + 0 shared bytes (recorded 24, 32)
+PASS limits live flashnext_loop fn_loop_up_bf16: 256 threads launched, the driver allows 256; 37 registers, 0 + 0 shared bytes (recorded 37, 0)
+PASS limits live flashnext_loop fn_loop_up_f32: 256 threads launched, the driver allows 256; 38 registers, 0 + 0 shared bytes (recorded 38, 0)
+PASS limits live flashnext_loop fn_loop_entry: 256 threads launched, the driver allows 256; 24 registers, 0 + 0 shared bytes (recorded 24, 0)
+PASS limits live flashnext_loop fn_loop_mixer: 256 threads launched, the driver allows 256; 16 registers, 0 + 0 shared bytes (recorded 16, 0)
+PASS limits live flashnext_loop fn_loop_swiglu: 256 threads launched, the driver allows 256; 23 registers, 0 + 0 shared bytes (recorded 23, 0)
+PASS limits live flashnext_loop fn_loop_widen: 256 threads launched, the driver allows 256; 10 registers, 0 + 0 shared bytes (recorded 10, 0)
+(filtered) SUMMARY 22 kernels: 22 pass gates 1-4, 0 fail, 0 known findings; 13 controls: 13 red as planted, 0 missed; 0 limit problems; gates 3076 ms, limits 1 ms
+rc=0

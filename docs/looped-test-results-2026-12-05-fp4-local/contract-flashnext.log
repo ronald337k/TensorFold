@@ -1,0 +1,310 @@
+N/A  cuda affine4 MLP128 replacement bits: cluster path needs sm_90 or newer, this GPU is sm_121
+N/A  cuda affine4 MLP128 FP64: cluster path needs sm_90 or newer, this GPU is sm_121
+PASS nonfinite cuda flashnext factored prompt matmul 64x128: 55808 non-finite and 55808 finite outputs match the float64 classes
+PASS repeat cuda flashnext factored prompt matmul 64x128: five runs byte-identical (1785856 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext factored prompt matmul 64x128: 14 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext factored prompt matmul 64x128: exact sums at k 2560, where fp16 sums would miss by 6957x and bf16 by 45311x
+PASS nonfinite cuda flashnext factored prompt matmul 64x128, K slices folded: 10240 non-finite and 10240 finite outputs match the float64 classes
+PASS repeat cuda flashnext factored prompt matmul 64x128, K slices folded: five runs byte-identical (655360 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext factored prompt matmul 64x128, K slices folded: 12 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 3 edges refused by the kernel
+PASS sums cuda flashnext factored prompt matmul 64x128, K slices folded: exact sums at k 6144, where fp16 sums would miss by 208979349x and bf16 by 1574165618x
+PASS nonfinite cuda flashnext factored experts down 64 pairs, fp32 out: 10240 non-finite and 10240 finite outputs match the float64 classes
+PASS repeat cuda flashnext factored experts down 64 pairs, fp32 out: five runs byte-identical (655360 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext factored experts down 64 pairs, fp32 out: 13 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext factored experts down 64 pairs, fp32 out: exact sums at k 640, where fp16 sums would miss by 13359634x and bf16 by 116042406x
+PASS nonfinite cuda flashnext factored experts gate and up 64 pairs, SwiGLU: 2560 non-finite and 2560 finite outputs match the float64 classes
+PASS repeat cuda flashnext factored experts gate and up 64 pairs, SwiGLU: five runs byte-identical (81920 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext factored experts gate and up 64 pairs, SwiGLU: 13 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext factored experts gate and up 64 pairs, SwiGLU: exact sums at k 2560, where fp16 sums would miss by 117880460978370240000000x and bf16 by 128x
+PASS nonfinite cuda flashnext DeltaNet prompt chain fn_gdn_chain_tpr: the stated rule holds: ys and the state bit-equal to fn_gdn_rows_to's, non-finite inputs included
+PASS repeat cuda flashnext DeltaNet prompt chain fn_gdn_chain_tpr: five runs byte-identical (4718592 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet prompt chain fn_gdn_chain_tpr: 10 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet prompt chain fn_gdn_chain_tpr: declares none sums
+PASS nonfinite cuda flashnext indexer scores qsa_tile::scores<8, 4>: the stated rule holds: every score byte equal to fn_qsa_scores', non-finite inputs included
+PASS repeat cuda flashnext indexer scores qsa_tile::scores<8, 4>: five runs byte-identical (153600 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext indexer scores qsa_tile::scores<8, 4>: 8 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 4 edges refused by the kernel
+N/A  sums cuda flashnext indexer scores qsa_tile::scores<8, 4>: declares none sums
+PASS nonfinite cuda flashnext hyper-connection read-out on prompt tiles (hcf down, reduce, hcf up, rinv, mix_h): the stated rule holds: act, xs, inj, mixed and xsm bit-equal to #952's chain, non-finite inputs included
+PASS repeat cuda flashnext hyper-connection read-out on prompt tiles (hcf down, reduce, hcf up, rinv, mix_h): five runs byte-identical (392192 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext hyper-connection read-out on prompt tiles (hcf down, reduce, hcf up, rinv, mix_h): 5 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext hyper-connection read-out on prompt tiles (hcf down, reduce, hcf up, rinv, mix_h): declares none sums
+PASS nonfinite cuda flashnext DeltaNet prompt block fn_gdn_fused (front, chain, gated norm): the stated rule holds: gated-norm rows, xs, the state, the readouts and on even row counts two cache marks' kept states bit-equal to fn_gdn_front -> fn_gdn_rows_to -> fn_gdn_norm (rows_to over each mark's rows), non-finite inputs included
+PASS repeat cuda flashnext DeltaNet prompt block fn_gdn_fused (front, chain, gated norm): five runs byte-identical (11845632 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet prompt block fn_gdn_fused (front, chain, gated norm): 7 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet prompt block fn_gdn_fused (front, chain, gated norm): declares none sums
+PASS nonfinite cuda flashnext DeltaNet fn_gdn_front_h8 on rank 0's 8 key and 24 value heads: the stated rule holds: every output byte, the state's included, equal to the full kernel's on these heads, non-finite inputs included
+PASS repeat cuda flashnext DeltaNet fn_gdn_front_h8 on rank 0's 8 key and 24 value heads: five runs byte-identical (1323008 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet fn_gdn_front_h8 on rank 0's 8 key and 24 value heads: 7 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet fn_gdn_front_h8 on rank 0's 8 key and 24 value heads: declares none sums
+PASS nonfinite cuda flashnext DeltaNet fn_gdn_front_h8 on rank 1's 8 key and 24 value heads: the stated rule holds: every output byte, the state's included, equal to the full kernel's on these heads, non-finite inputs included
+PASS repeat cuda flashnext DeltaNet fn_gdn_front_h8 on rank 1's 8 key and 24 value heads: five runs byte-identical (1323008 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet fn_gdn_front_h8 on rank 1's 8 key and 24 value heads: 7 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet fn_gdn_front_h8 on rank 1's 8 key and 24 value heads: declares none sums
+PASS nonfinite cuda flashnext DeltaNet fn_gdn_norm_h8 on rank 0's 8 key and 24 value heads: the stated rule holds: every output byte, the state's included, equal to the full kernel's on these heads, non-finite inputs included
+PASS repeat cuda flashnext DeltaNet fn_gdn_norm_h8 on rank 0's 8 key and 24 value heads: five runs byte-identical (417792 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet fn_gdn_norm_h8 on rank 0's 8 key and 24 value heads: 7 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet fn_gdn_norm_h8 on rank 0's 8 key and 24 value heads: declares none sums
+PASS nonfinite cuda flashnext DeltaNet fn_gdn_norm_h8 on rank 1's 8 key and 24 value heads: the stated rule holds: every output byte, the state's included, equal to the full kernel's on these heads, non-finite inputs included
+PASS repeat cuda flashnext DeltaNet fn_gdn_norm_h8 on rank 1's 8 key and 24 value heads: five runs byte-identical (417792 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet fn_gdn_norm_h8 on rank 1's 8 key and 24 value heads: 7 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet fn_gdn_norm_h8 on rank 1's 8 key and 24 value heads: declares none sums
+PASS nonfinite cuda flashnext DeltaNet fn_gdn_rows_h8 on rank 0's 8 key and 24 value heads: the stated rule holds: every output byte, the state's included, equal to the full kernel's on these heads, non-finite inputs included
+PASS repeat cuda flashnext DeltaNet fn_gdn_rows_h8 on rank 0's 8 key and 24 value heads: five runs byte-identical (2359296 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet fn_gdn_rows_h8 on rank 0's 8 key and 24 value heads: 7 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet fn_gdn_rows_h8 on rank 0's 8 key and 24 value heads: declares none sums
+PASS nonfinite cuda flashnext DeltaNet fn_gdn_rows_h8 on rank 1's 8 key and 24 value heads: the stated rule holds: every output byte, the state's included, equal to the full kernel's on these heads, non-finite inputs included
+PASS repeat cuda flashnext DeltaNet fn_gdn_rows_h8 on rank 1's 8 key and 24 value heads: five runs byte-identical (2359296 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet fn_gdn_rows_h8 on rank 1's 8 key and 24 value heads: 7 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet fn_gdn_rows_h8 on rank 1's 8 key and 24 value heads: declares none sums
+PASS nonfinite cuda flashnext DeltaNet fn_gdn_rows_to_h8 on rank 0's 8 key and 24 value heads: the stated rule holds: every output byte, the state's included, equal to the full kernel's on these heads, non-finite inputs included
+PASS repeat cuda flashnext DeltaNet fn_gdn_rows_to_h8 on rank 0's 8 key and 24 value heads: five runs byte-identical (2359296 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet fn_gdn_rows_to_h8 on rank 0's 8 key and 24 value heads: 7 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet fn_gdn_rows_to_h8 on rank 0's 8 key and 24 value heads: declares none sums
+PASS nonfinite cuda flashnext DeltaNet fn_gdn_rows_to_h8 on rank 1's 8 key and 24 value heads: the stated rule holds: every output byte, the state's included, equal to the full kernel's on these heads, non-finite inputs included
+PASS repeat cuda flashnext DeltaNet fn_gdn_rows_to_h8 on rank 1's 8 key and 24 value heads: five runs byte-identical (2359296 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet fn_gdn_rows_to_h8 on rank 1's 8 key and 24 value heads: 7 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet fn_gdn_rows_to_h8 on rank 1's 8 key and 24 value heads: declares none sums
+PASS nonfinite cuda flashnext DeltaNet fn_gdn_chain_tpr_h8 on rank 0's 8 key and 24 value heads: the stated rule holds: every output byte, the state's included, equal to the full kernel's on these heads, non-finite inputs included
+PASS repeat cuda flashnext DeltaNet fn_gdn_chain_tpr_h8 on rank 0's 8 key and 24 value heads: five runs byte-identical (2359296 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet fn_gdn_chain_tpr_h8 on rank 0's 8 key and 24 value heads: 10 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet fn_gdn_chain_tpr_h8 on rank 0's 8 key and 24 value heads: declares none sums
+PASS nonfinite cuda flashnext DeltaNet fn_gdn_chain_tpr_h8 on rank 1's 8 key and 24 value heads: the stated rule holds: every output byte, the state's included, equal to the full kernel's on these heads, non-finite inputs included
+PASS repeat cuda flashnext DeltaNet fn_gdn_chain_tpr_h8 on rank 1's 8 key and 24 value heads: five runs byte-identical (2359296 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet fn_gdn_chain_tpr_h8 on rank 1's 8 key and 24 value heads: 10 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet fn_gdn_chain_tpr_h8 on rank 1's 8 key and 24 value heads: declares none sums
+PASS nonfinite cuda flashnext DeltaNet fn_gdn_fused_h8 on rank 0's 8 key and 24 value heads: the stated rule holds: every output byte, the state's included, equal to the full kernel's on these heads, non-finite inputs included
+PASS repeat cuda flashnext DeltaNet fn_gdn_fused_h8 on rank 0's 8 key and 24 value heads: five runs byte-identical (2777088 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet fn_gdn_fused_h8 on rank 0's 8 key and 24 value heads: 7 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet fn_gdn_fused_h8 on rank 0's 8 key and 24 value heads: declares none sums
+PASS nonfinite cuda flashnext DeltaNet fn_gdn_fused_h8 on rank 1's 8 key and 24 value heads: the stated rule holds: every output byte, the state's included, equal to the full kernel's on these heads, non-finite inputs included
+PASS repeat cuda flashnext DeltaNet fn_gdn_fused_h8 on rank 1's 8 key and 24 value heads: five runs byte-identical (2777088 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet fn_gdn_fused_h8 on rank 1's 8 key and 24 value heads: 7 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet fn_gdn_fused_h8 on rank 1's 8 key and 24 value heads: declares none sums
+PASS nonfinite cuda flashnext rank blocks into full input and output rows: the stated rule holds: every input word is copied without arithmetic; all other slots retain their bytes
+PASS repeat cuda flashnext rank blocks into full input and output rows: five runs byte-identical (1280 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext rank blocks into full input and output rows: 12 shapes exact by its own check (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext rank blocks into full input and output rows: declares none sums
+PASS nonfinite cuda flashnext columns into the shared expert slot: the stated rule holds: every input word is copied without arithmetic; all other slots retain their bytes
+PASS repeat cuda flashnext columns into the shared expert slot: five runs byte-identical (14080 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext columns into the shared expert slot: 12 shapes exact by its own check (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext columns into the shared expert slot: declares none sums
+PASS nonfinite cuda flashnext fn_ep_picks (a rank's expert ids at --tp): the stated rule holds: integer expert ids: an owned id less the rank's first, any other id the rank's count
+PASS repeat cuda flashnext fn_ep_picks (a rank's expert ids at --tp): five runs byte-identical (44 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_ep_picks (a rank's expert ids at --tp): 7 shapes exact by its own check (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_ep_picks (a rank's expert ids at --tp): declares none sums
+PASS nonfinite cuda flashnext DeltaNet window rows into the pending log fn_gdn_front_log: the stated rule holds: q, and k, v and the gates in the log's slots after the pending rows, bit-equal to fn_gdn_front's; other slots untouched
+PASS repeat cuda flashnext DeltaNet window rows into the pending log fn_gdn_front_log: five runs byte-identical (1599488 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet window rows into the pending log fn_gdn_front_log: 4 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet window rows into the pending log fn_gdn_front_log: declares none sums
+PASS nonfinite cuda flashnext DeltaNet chain after pending rows fn_gdn_rows_late: the stated rule holds: ys, the end state and the stored state bit-equal to fn_gdn_rows_to over the pending rows, then over the window's
+PASS repeat cuda flashnext DeltaNet chain after pending rows fn_gdn_rows_late: five runs byte-identical (6316032 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext DeltaNet chain after pending rows fn_gdn_rows_late: 4 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext DeltaNet chain after pending rows fn_gdn_rows_late: declares none sums
+PASS nonfinite cuda flashnext rollback windows fn_late_roll: the stated rule holds: every window bit-equal to its saved copy then fn_shift_window by the kept rows
+PASS repeat cuda flashnext rollback windows fn_late_roll: five runs byte-identical (122880 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext rollback windows fn_late_roll: 2 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext rollback windows fn_late_roll: declares none sums
+PASS nonfinite cuda flashnext lanes' DeltaNet keep copies fn_gdn_lanes_keep: the stated rule holds: each kept lane's rows and conv window bit-equal to their copies; other lanes' none
+PASS repeat cuda flashnext lanes' DeltaNet keep copies fn_gdn_lanes_keep: five runs byte-identical (16 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext lanes' DeltaNet keep copies fn_gdn_lanes_keep: 4 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext lanes' DeltaNet keep copies fn_gdn_lanes_keep: declares none sums
+PASS nonfinite cuda flashnext lanes' DeltaNet front fn_gdn_lanes_front: the stated rule holds: every lane's q, k, v and gates (or log slots) bit-equal to its fn_gdn_front or fn_gdn_front_log
+PASS repeat cuda flashnext lanes' DeltaNet front fn_gdn_lanes_front: five runs byte-identical (537472 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext lanes' DeltaNet front fn_gdn_lanes_front: 4 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext lanes' DeltaNet front fn_gdn_lanes_front: declares none sums
+PASS nonfinite cuda flashnext lanes' DeltaNet chain fn_gdn_lanes_chain: the stated rule holds: every lane's ys and states bit-equal to its fn_gdn_rows, fn_gdn_rows_to or fn_gdn_rows_late
+PASS repeat cuda flashnext lanes' DeltaNet chain fn_gdn_lanes_chain: five runs byte-identical (6733824 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext lanes' DeltaNet chain fn_gdn_lanes_chain: 4 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext lanes' DeltaNet chain fn_gdn_lanes_chain: declares none sums
+PASS nonfinite cuda flashnext lanes' conv windows moved on fn_gdn_lanes_shift: the stated rule holds: every lane's conv window bit-equal to fn_shift_window over its rows
+PASS repeat cuda flashnext lanes' conv windows moved on fn_gdn_lanes_shift: five runs byte-identical (61440 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext lanes' conv windows moved on fn_gdn_lanes_shift: 4 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext lanes' conv windows moved on fn_gdn_lanes_shift: declares none sums
+PASS nonfinite cuda flashnext fn_hc_writeback_norm0 (square sums, then normalize): the stated rule holds: the written rows, their 256-column square sums and the normalized rows bit-equal to the two launches
+PASS repeat cuda flashnext fn_hc_writeback_norm0 (square sums, then normalize): five runs byte-identical (20640 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_hc_writeback_norm0 (square sums, then normalize): 3 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_hc_writeback_norm0 (square sums, then normalize): declares none sums
+PASS nonfinite cuda flashnext fn_hc_writeback_norm_moe (MoE slots written back, then normalize): the stated rule holds: the written rows, their 256-column square sums and the normalized rows bit-equal to the two launches
+PASS repeat cuda flashnext fn_hc_writeback_norm_moe (MoE slots written back, then normalize): five runs byte-identical (41120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_hc_writeback_norm_moe (MoE slots written back, then normalize): 3 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_hc_writeback_norm_moe (MoE slots written back, then normalize): declares none sums
+PASS nonfinite cuda flashnext fn_hc_writeback_norm_slices (K slices written back, then normalize): the stated rule holds: the written rows, their 256-column square sums and the normalized rows bit-equal to the two launches
+PASS repeat cuda flashnext fn_hc_writeback_norm_slices (K slices written back, then normalize): five runs byte-identical (41120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_hc_writeback_norm_slices (K slices written back, then normalize): 3 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_hc_writeback_norm_slices (K slices written back, then normalize): declares none sums
+PASS nonfinite cuda flashnext fn_hcn_down2 (normalize and fp32 down, 32-row tiles): the stated rule holds: every output byte equal to the launches it replaces, planted non-finite rows included
+PASS repeat cuda flashnext fn_hcn_down2 (normalize and fp32 down, 32-row tiles): five runs byte-identical (82944 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_hcn_down2 (normalize and fp32 down, 32-row tiles): 6 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_hcn_down2 (normalize and fp32 down, 32-row tiles): declares none sums
+PASS nonfinite cuda flashnext fn_hcn_down3 (normalize and fp32 down, 48-row tiles): the stated rule holds: every output byte equal to the launches it replaces, planted non-finite rows included
+PASS repeat cuda flashnext fn_hcn_down3 (normalize and fp32 down, 48-row tiles): five runs byte-identical (82944 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_hcn_down3 (normalize and fp32 down, 48-row tiles): 6 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_hcn_down3 (normalize and fp32 down, 48-row tiles): declares none sums
+PASS nonfinite cuda flashnext fn_hcn_down4 (normalize and fp32 down, 64-row tiles): the stated rule holds: every output byte equal to the launches it replaces, planted non-finite rows included
+PASS repeat cuda flashnext fn_hcn_down4 (normalize and fp32 down, 64-row tiles): five runs byte-identical (82944 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_hcn_down4 (normalize and fp32 down, 64-row tiles): 6 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_hcn_down4 (normalize and fp32 down, 64-row tiles): declares none sums
+PASS nonfinite cuda flashnext fn_hcn_up3 (bf16 up, gates and the four-stream mix): the stated rule holds: every output byte equal to the launches it replaces, planted non-finite rows included
+PASS repeat cuda flashnext fn_hcn_up3 (bf16 up, gates and the four-stream mix): five runs byte-identical (348160 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_hcn_up3 (bf16 up, gates and the four-stream mix): 6 shapes bit-equal to the kernel it replaces (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_hcn_up3 (bf16 up, gates and the four-stream mix): declares none sums
+PASS nonfinite cuda flashnext fn_row_topk (a row's top_k candidates for sampled draws): the stated rule holds: NaN of either sign or +Inf sets column 0 to -1; other bf16 bits as drawRow orders them (-0 as +0); ties to the lowest columns; the values above the K-th, then the ties, each in column order
+PASS repeat cuda flashnext fn_row_topk (a row's top_k candidates for sampled draws): five runs byte-identical (120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_row_topk (a row's top_k candidates for sampled draws): 11 shapes exact by its own check (worst 0.000 of the bound), 1 edges refused by the kernel
+N/A  sums cuda flashnext fn_row_topk (a row's top_k candidates for sampled draws): declares none sums
+PASS nonfinite cuda flashnext fn_loop_rms (each stream's RMS norm into fp32 rows, and its RMS): 2568 non-finite and 48652 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_rms (each stream's RMS norm into fp32 rows, and its RMS): five runs byte-identical (40976 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_rms (each stream's RMS norm into fp32 rows, and its RMS): 7 shapes within the float64 bound (worst 0.161 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext fn_loop_rms (each stream's RMS norm into fp32 rows, and its RMS): exact sums at k 2560, where fp16 sums would miss by infx and bf16 by 6462x
+PASS nonfinite cuda flashnext fn_loop_down_bf16 (a LoRA's down step over bf16 rows): 64 non-finite and 16 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_down_bf16 (a LoRA's down step over bf16 rows): five runs byte-identical (64 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_down_bf16 (a LoRA's down step over bf16 rows): 9 shapes within the float64 bound (worst 0.046 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext fn_loop_down_bf16 (a LoRA's down step over bf16 rows): exact sums at k 20480, where fp16 sums would miss by 1456821589x and bf16 by 4278190080x
+PASS nonfinite cuda flashnext fn_loop_down_f32 (a LoRA's down step over fp32 rows): 64 non-finite and 16 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_down_f32 (a LoRA's down step over fp32 rows): five runs byte-identical (64 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_down_f32 (a LoRA's down step over fp32 rows): 9 shapes within the float64 bound (worst 0.057 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext fn_loop_down_f32 (a LoRA's down step over fp32 rows): exact sums at k 20480, where fp16 sums would miss by 1290962621x and bf16 by 4025544945x
+PASS nonfinite cuda flashnext fn_loop_up_bf16 (a LoRA's delta added into bf16 columns): 10240 non-finite and 2560 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_up_bf16 (a LoRA's delta added into bf16 columns): five runs byte-identical (5120 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_up_bf16 (a LoRA's delta added into bf16 columns): 9 shapes within the float64 bound (worst 0.990 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext fn_loop_up_bf16 (a LoRA's delta added into bf16 columns): within its bound at k 128; fp16 sums would miss infx, bf16 1.0x (the delta is rounded to bf16 before it meets the bf16 row, which hides how its rank terms were summed)
+PASS nonfinite cuda flashnext fn_loop_up_f32 (a LoRA's delta added into fp32 columns): 10240 non-finite and 2560 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_up_f32 (a LoRA's delta added into fp32 columns): five runs byte-identical (10240 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_up_f32 (a LoRA's delta added into fp32 columns): 9 shapes within the float64 bound (worst 0.311 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext fn_loop_up_f32 (a LoRA's delta added into fp32 columns): exact sums at k 128, where fp16 sums would miss by infx and bf16 by 68163x
+PASS nonfinite cuda flashnext fn_loop_up_f32 (a LoRA's delta stored as fp32 columns): 10240 non-finite and 2560 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_up_f32 (a LoRA's delta stored as fp32 columns): five runs byte-identical (10240 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_up_f32 (a LoRA's delta stored as fp32 columns): 9 shapes within the float64 bound (worst 0.173 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext fn_loop_up_f32 (a LoRA's delta stored as fp32 columns): exact sums at k 128, where fp16 sums would miss by infx and bf16 by 138310x
+PASS nonfinite cuda flashnext fn_loop_entry (the workspace entry onto the anchor): 5 non-finite and 51195 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_entry (the workspace entry onto the anchor): five runs byte-identical (20480 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_entry (the workspace entry onto the anchor): 3 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_loop_entry (the workspace entry onto the anchor): declares none sums
+PASS nonfinite cuda flashnext fn_loop_mixer (the cross-pass mixer on the streams in place): 5 non-finite and 51195 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_mixer (the cross-pass mixer on the streams in place): five runs byte-identical (20480 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_mixer (the cross-pass mixer on the streams in place): 3 shapes within the float64 bound (worst 0.996 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_loop_mixer (the cross-pass mixer on the streams in place): declares none sums
+PASS nonfinite cuda flashnext fn_loop_swiglu (the shared expert's bf16 act rows): 5 non-finite and 3195 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_swiglu (the shared expert's bf16 act rows): five runs byte-identical (1280 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_swiglu (the shared expert's bf16 act rows): 3 shapes within the float64 bound (worst 0.927 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_loop_swiglu (the shared expert's bf16 act rows): declares none sums
+PASS nonfinite cuda flashnext fn_loop_swiglu (the act's 32-wide group sums): 4 non-finite and 96 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_swiglu (the act's 32-wide group sums): five runs byte-identical (80 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_swiglu (the act's 32-wide group sums): 3 shapes within the float64 bound (worst 0.334 of the bound), 0 edges refused by the kernel
+PASS sums cuda flashnext fn_loop_swiglu (the act's 32-wide group sums): within its bound at k 32; fp16 sums would miss 0x, bf16 0.4x (its terms are bf16-rounded products, a rounding the bound allows, so fp16 and bf16 sums cannot be told apart)
+PASS nonfinite cuda flashnext fn_loop_widen (bf16 rows into fp32 rows): 5 non-finite and 12795 finite outputs match the float64 classes
+PASS repeat cuda flashnext fn_loop_widen (bf16 rows into fp32 rows): five runs byte-identical (10240 bytes), inputs and guards untouched, no overlap
+PASS shapes cuda flashnext fn_loop_widen (bf16 rows into fp32 rows): 7 shapes within the float64 bound (worst 0.000 of the bound), 0 edges refused by the kernel
+N/A  sums cuda flashnext fn_loop_widen (bf16 rows into fp32 rows): declares none sums
+PASS limits live sm_121 most shared bytes a block (opt-in): the driver says 101376, the table 101376
+PASS limits live sm_121 threads a block: the driver says 1024, the table 1024
+PASS limits live flashnext_batch fn_copy_cols: 256 threads launched, the driver allows 1024; 12 registers, 0 + 0 shared bytes (recorded 12, 0)
+PASS limits live flashnext_gdn flashnext_gdn_chain: 1024 threads launched, the driver allows 1024; 62 registers, 2060 + 0 shared bytes (recorded 62, 2060)
+PASS limits live flashnext_hc fn_add_streams: 256 threads launched, the driver allows 1024; 35 registers, 0 + 0 shared bytes (recorded 35, 0)
+PASS limits live flashnext_attn fn_attn_chunks: 128 threads launched, the driver allows 128; 72 registers, 640 + 43520 shared bytes (recorded 72, 640)
+PASS limits live flashnext_attn fn_attn_chunks_ahead: 128 threads launched, the driver allows 128; 73 registers, 768 + 77312 shared bytes (recorded 73, 768)
+PASS limits live flashnext_attn fn_attn_gate: 256 threads launched, the driver allows 256; 22 registers, 0 + 0 shared bytes (recorded 22, 0)
+PASS limits live flashnext_attn fn_attn_merge: 256 threads launched, the driver allows 256; 26 registers, 0 + 0 shared bytes (recorded 26, 0)
+PASS limits live flashnext_attn fn_attn_prep: 256 threads launched, the driver allows 256; 30 registers, 128 + 0 shared bytes (recorded 30, 128)
+PASS limits live flashnext_batch fn_gdn_front: 256 threads launched, the driver allows 256; 32 registers, 1024 + 0 shared bytes (recorded 32, 1024)
+PASS limits live flashnext_batch fn_gdn_norm: 128 threads launched, the driver allows 128; 24 registers, 528 + 0 shared bytes (recorded 24, 528)
+PASS limits live flashnext_batch fn_gdn_rows: 128 threads launched, the driver allows 128; 64 registers, 0 + 0 shared bytes (recorded 64, 0)
+PASS limits live flashnext_batch fn_gdn_rows_to: 128 threads launched, the driver allows 128; 64 registers, 0 + 0 shared bytes (recorded 64, 0)
+PASS limits live flashnext_hc fn_hc_dense_mix: 32 threads launched, the driver allows 1024; 36 registers, 128 + 0 shared bytes (recorded 36, 128)
+PASS limits live flashnext_hc fn_hc_down: 128 threads launched, the driver allows 128; 60 registers, 64 + 11136 shared bytes (recorded 60, 64)
+PASS limits live flashnext_hc fn_hc_normalize: 256 threads launched, the driver allows 1024; 38 registers, 16 + 0 shared bytes (recorded 38, 16)
+PASS limits live flashnext_hc fn_hc_dense_mix8: 256 threads launched, the driver allows 256; 34 registers, 1024 + 0 shared bytes (recorded 34, 1024)
+PASS limits live flashnext_hc fn_hc_normalize_cols: 256 threads launched, the driver allows 256; 38 registers, 16 + 0 shared bytes (recorded 38, 16)
+PASS limits live flashnext_hc fn_hc_reduce_act: 352 threads launched, the driver allows 1024; 58 registers, 4096 + 0 shared bytes (recorded 58, 4096)
+PASS limits live flashnext_hc fn_hc_upmix: 256 threads launched, the driver allows 256; 78 registers, 2048 + 18688 shared bytes (recorded 78, 2048)
+PASS limits live flashnext_hc fn_hc_writeback0: 256 threads launched, the driver allows 256; 37 registers, 256 + 0 shared bytes (recorded 37, 256)
+PASS limits live flashnext_hc fn_hc_writeback_moe: 256 threads launched, the driver allows 256; 40 registers, 256 + 0 shared bytes (recorded 40, 256)
+PASS limits live flashnext_hc fn_hc_writeback_slices: 256 threads launched, the driver allows 256; 40 registers, 256 + 0 shared bytes (recorded 40, 256)
+PASS limits live flashnext_hc fn_ple_conv: 512 threads launched, the driver allows 512; 35 registers, 0 + 0 shared bytes (recorded 35, 0)
+PASS limits live flashnext_hc fn_ple_gate: 512 threads launched, the driver allows 512; 35 registers, 128 + 0 shared bytes (recorded 35, 128)
+PASS limits live flashnext_attn fn_qsa_pool: 128 threads launched, the driver allows 128; 39 registers, 1152 + 0 shared bytes (recorded 39, 1152)
+PASS limits live flashnext_attn fn_qsa_scores: 256 threads launched, the driver allows 256; 48 registers, 4096 + 0 shared bytes (recorded 48, 4096)
+PASS limits live flashnext_batch fn_qsa_select: 1024 threads launched, the driver allows 1024; 64 registers, 1168 + 0 shared bytes (recorded 64, 1168)
+PASS limits live flashnext_mtp fn_row_best: 1024 threads launched, the driver allows 1024; 21 registers, 392 + 0 shared bytes (recorded 21, 392)
+PASS limits live flashnext_mtp fn_row_best_max: 32 threads launched, the driver allows 32; 31 registers, 0 + 0 shared bytes (recorded 31, 0)
+PASS limits live flashnext_mtp fn_row_best_sum: 32 threads launched, the driver allows 32; 36 registers, 0 + 0 shared bytes (recorded 36, 0)
+PASS limits live flashnext_hc fn_shared_scatter: 256 threads launched, the driver allows 1024; 14 registers, 0 + 0 shared bytes (recorded 14, 0)
+PASS limits live flashnext_hc fn_shared_swiglu: 256 threads launched, the driver allows 1024; 18 registers, 0 + 0 shared bytes (recorded 18, 0)
+PASS limits live flashnext_batch fn_ep_picks: 256 threads launched, the driver allows 1024; 14 registers, 0 + 0 shared bytes (recorded 14, 0)
+PASS limits live flashnext_batch fn_shift_window: 256 threads launched, the driver allows 1024; 40 registers, 0 + 0 shared bytes (recorded 40, 0)
+PASS limits live flashnext_batch fn_sum_slices: 256 threads launched, the driver allows 1024; 40 registers, 0 + 0 shared bytes (recorded 40, 0)
+PASS limits live flashnext_attn fn_attn_prep_media: 256 threads launched, the driver allows 256; 30 registers, 128 + 0 shared bytes (recorded 30, 128)
+PASS limits live flashnext_attn fn_qsa_pool_media: 128 threads launched, the driver allows 128; 39 registers, 1152 + 0 shared bytes (recorded 39, 1152)
+PASS limits live flashnext_fact factored prompt matmul 64x128: 256 threads launched, the driver allows 256; 127 registers, 0 + 41472 shared bytes (recorded 127, 0)
+PASS limits live flashnext_fact factored prompt matmul 64x128 folded: 256 threads launched, the driver allows 256; 128 registers, 0 + 41472 shared bytes (recorded 128, 0)
+PASS limits live flashnext_hcf hyper-connection down 32x192 folded: 256 threads launched, the driver allows 256; 126 registers, 0 + 49664 shared bytes (recorded 126, 0)
+PASS limits live flashnext_hcf hyper-connection up 64x128: 256 threads launched, the driver allows 256; 128 registers, 0 + 43264 shared bytes (recorded 128, 0)
+PASS limits live flashnext_fexp factored experts gate and up: 256 threads launched, the driver allows 256; 116 registers, 0 + 41472 shared bytes (recorded 116, 0)
+PASS limits live flashnext_fexp factored experts down: 256 threads launched, the driver allows 256; 118 registers, 0 + 41472 shared bytes (recorded 118, 0)
+PASS limits live flashnext_batch fn_gdn_chain_tpr: 256 threads launched, the driver allows 256; 156 registers, 0 + 49664 shared bytes (recorded 156, 0)
+PASS limits live flashnext_batch fn_gdn_fused: 384 threads launched, the driver allows 384; 168 registers, 0 + 82496 shared bytes (recorded 168, 0)
+PASS limits live flashnext_attn qsa_tile scores: 256 threads launched, the driver allows 256; 218 registers, 16384 + 0 shared bytes (recorded 218, 16384)
+PASS limits live flashnext_attn fn_attn_fused: 128 threads launched, the driver allows 128; 121 registers, 640 + 26624 shared bytes (recorded 121, 640)
+PASS limits live flashnext_attn fn_attn_chunks_one: 128 threads launched, the driver allows 128; 96 registers, 640 + 26624 shared bytes (recorded 96, 640)
+PASS limits live flashnext_hc fn_hc_rinv: 256 threads launched, the driver allows 1024; 40 registers, 0 + 0 shared bytes (recorded 40, 0)
+PASS limits live flashnext_hc fn_hc_mix_h: 256 threads launched, the driver allows 256; 40 registers, 1024 + 0 shared bytes (recorded 40, 1024)
+PASS limits live flashnext_batch fn_gdn_front_log: 256 threads launched, the driver allows 256; 34 registers, 1024 + 0 shared bytes (recorded 34, 1024)
+PASS limits live flashnext_batch fn_gdn_rows_late: 128 threads launched, the driver allows 128; 48 registers, 0 + 0 shared bytes (recorded 48, 0)
+PASS limits live flashnext_batch fn_late_roll: 256 threads launched, the driver allows 1024; 20 registers, 0 + 0 shared bytes (recorded 20, 0)
+PASS limits live flashnext_batch fn_gdn_lanes_keep: 256 threads launched, the driver allows 1024; 38 registers, 0 + 0 shared bytes (recorded 38, 0)
+PASS limits live flashnext_batch fn_gdn_lanes_front: 256 threads launched, the driver allows 256; 34 registers, 2048 + 0 shared bytes (recorded 34, 2048)
+PASS limits live flashnext_batch fn_gdn_lanes_chain: 128 threads launched, the driver allows 128; 64 registers, 0 + 0 shared bytes (recorded 64, 0)
+PASS limits live flashnext_batch fn_gdn_lanes_shift: 256 threads launched, the driver allows 1024; 24 registers, 0 + 0 shared bytes (recorded 24, 0)
+PASS limits live flashnext_hc fn_hc_writeback_norm0: 256 threads launched, the driver allows 256; 62 registers, 1296 + 0 shared bytes (recorded 62, 1296)
+PASS limits live flashnext_hc fn_hc_writeback_norm_moe: 256 threads launched, the driver allows 256; 70 registers, 1296 + 0 shared bytes (recorded 70, 1296)
+PASS limits live flashnext_hc fn_hc_writeback_norm_slices: 256 threads launched, the driver allows 256; 64 registers, 1296 + 0 shared bytes (recorded 64, 1296)
+PASS limits live flashnext_hcn fn_hcn_down2: 224 threads launched, the driver allows 224; 161 registers, 0 + 13312 shared bytes (recorded 161, 0)
+PASS limits live flashnext_hcn fn_hcn_down3: 224 threads launched, the driver allows 224; 190 registers, 0 + 19968 shared bytes (recorded 190, 0)
+PASS limits live flashnext_hcn fn_hcn_down4: 224 threads launched, the driver allows 224; 206 registers, 0 + 26624 shared bytes (recorded 206, 0)
+PASS limits live flashnext_hcn fn_hcn_up3: 256 threads launched, the driver allows 256; 128 registers, 0 + 43776 shared bytes (recorded 128, 0)
+PASS limits live flashnext_train tf_fn_hc_branch_back threads 256: 256 threads launched, the driver allows 256; 48 registers, 128 + 0 shared bytes (recorded 48, 128)
+PASS limits live flashnext_train tf_fn_hc_mix_back threads 256: 256 threads launched, the driver allows 1024; 30 registers, 0 + 0 shared bytes (recorded 30, 0)
+PASS limits live flashnext_train tf_fn_hc_act_back threads 256: 256 threads launched, the driver allows 256; 29 registers, 0 + 0 shared bytes (recorded 29, 0)
+PASS limits live flashnext_train tf_fn_hc_norm_back threads 256: 256 threads launched, the driver allows 256; 37 registers, 128 + 0 shared bytes (recorded 37, 128)
+PASS limits live flashnext_train tf_fn_pocket_in threads 128: 128 threads launched, the driver allows 128; 31 registers, 0 + 0 shared bytes (recorded 31, 0)
+PASS limits live flashnext_train tf_fn_pocket_in_rows threads 256: 256 threads launched, the driver allows 256; 64 registers, 0 + 0 shared bytes (recorded 64, 0)
+PASS limits live flashnext_train tf_fn_pocket_out threads 128: 128 threads launched, the driver allows 128; 54 registers, 512 + 0 shared bytes (recorded 54, 512)
+PASS limits live flashnext_train tf_fn_pocket_out_rows threads 128: 128 threads launched, the driver allows 128; 64 registers, 2048 + 0 shared bytes (recorded 64, 2048)
+PASS limits live flashnext_train tf_fn_pocket_back threads 256: 256 threads launched, the driver allows 256; 40 registers, 1536 + 0 shared bytes (recorded 40, 1536)
+PASS limits live flashnext_train tf_fn_pocket_grad threads 256: 256 threads launched, the driver allows 256; 39 registers, 128 + 0 shared bytes (recorded 39, 128)
+PASS limits live flashnext_batch fn_moe_sum threads 256: 256 threads launched, the driver allows 1024; 38 registers, 0 + 0 shared bytes (recorded 38, 0)
+PASS limits live flashnext_hc fn_hc_upmix_up threads 256: 256 threads launched, the driver allows 256; 78 registers, 2048 + 0 shared bytes (recorded 78, 2048)
+FAIL limits live flashnext_mtp fn_row_topk: 1024 threads launched, the driver allows 1024; 34 registers, 9228 + 0 shared bytes (recorded 0, 0)
+PASS limits live flashnext_attn fn_attn_prep_paged: 256 threads launched, the driver allows 256; 30 registers, 128 + 0 shared bytes (recorded 30, 128)
+PASS limits live flashnext_attn fn_attn_prep_media_paged: 256 threads launched, the driver allows 256; 30 registers, 128 + 0 shared bytes (recorded 30, 128)
+PASS limits live flashnext_attn fn_qsa_pool_paged: 128 threads launched, the driver allows 128; 40 registers, 1152 + 0 shared bytes (recorded 40, 1152)
+PASS limits live flashnext_attn fn_qsa_pool_media_paged: 128 threads launched, the driver allows 128; 40 registers, 1152 + 0 shared bytes (recorded 40, 1152)
+PASS limits live flashnext_attn fn_qsa_scores_paged: 256 threads launched, the driver allows 256; 218 registers, 16384 + 0 shared bytes (recorded 218, 16384)
+PASS limits live flashnext_attn fn_attn_chunks_ahead_paged: 128 threads launched, the driver allows 128; 73 registers, 1280 + 77312 shared bytes (recorded 73, 1280)
+PASS limits live flashnext_attn fn_attn_chunks_one_paged: 128 threads launched, the driver allows 128; 96 registers, 896 + 26624 shared bytes (recorded 96, 896)
+PASS limits live flashnext_attn fn_attn_fused_paged: 128 threads launched, the driver allows 128; 123 registers, 896 + 26624 shared bytes (recorded 123, 896)
+PASS limits live flashnext_batch fn_gdn_front_h8: 256 threads launched, the driver allows 256; 32 registers, 1024 + 0 shared bytes (recorded 32, 1024)
+PASS limits live flashnext_batch fn_gdn_norm_h8: 128 threads launched, the driver allows 128; 24 registers, 528 + 0 shared bytes (recorded 24, 528)
+PASS limits live flashnext_batch fn_gdn_rows_h8: 128 threads launched, the driver allows 128; 64 registers, 0 + 0 shared bytes (recorded 64, 0)
+PASS limits live flashnext_batch fn_gdn_rows_to_h8: 128 threads launched, the driver allows 128; 64 registers, 0 + 0 shared bytes (recorded 64, 0)
+PASS limits live flashnext_batch fn_gdn_chain_tpr_h8: 256 threads launched, the driver allows 256; 156 registers, 0 + 49664 shared bytes (recorded 156, 0)
+PASS limits live flashnext_batch fn_gdn_fused_h8: 384 threads launched, the driver allows 384; 168 registers, 0 + 82496 shared bytes (recorded 168, 0)
+PASS limits live flashnext_attn fn_attn_prep_lanes: 256 threads launched, the driver allows 256; 36 registers, 128 + 0 shared bytes (recorded 36, 128)
+PASS limits live flashnext_attn fn_qsa_pool_lanes: 128 threads launched, the driver allows 128; 40 registers, 1152 + 0 shared bytes (recorded 40, 1152)
+PASS limits live flashnext_attn fn_qsa_scores_lanes: 256 threads launched, the driver allows 256; 218 registers, 16384 + 0 shared bytes (recorded 218, 16384)
+PASS limits live flashnext_attn fn_attn_chunks_lanes: 128 threads launched, the driver allows 128; 71 registers, 768 + 77312 shared bytes (recorded 71, 768)
+PASS limits live flashnext_attn fn_attn_merge_lanes: 256 threads launched, the driver allows 256; 28 registers, 0 + 0 shared bytes (recorded 28, 0)
+PASS limits live flashnext_batch fn_qsa_select_lanes: 1024 threads launched, the driver allows 1024; 64 registers, 1168 + 0 shared bytes (recorded 64, 1168)
+PASS limits live flashnext_loop fn_loop_rms: 256 threads launched, the driver allows 256; 30 registers, 32 + 0 shared bytes (recorded 30, 32)
+PASS limits live flashnext_loop fn_loop_down_bf16: 256 threads launched, the driver allows 256; 24 registers, 32 + 0 shared bytes (recorded 24, 32)
+PASS limits live flashnext_loop fn_loop_down_f32: 256 threads launched, the driver allows 256; 24 registers, 32 + 0 shared bytes (recorded 24, 32)
+PASS limits live flashnext_loop fn_loop_up_bf16: 256 threads launched, the driver allows 256; 37 registers, 0 + 0 shared bytes (recorded 37, 0)
+PASS limits live flashnext_loop fn_loop_up_f32: 256 threads launched, the driver allows 256; 38 registers, 0 + 0 shared bytes (recorded 38, 0)
+PASS limits live flashnext_loop fn_loop_entry: 256 threads launched, the driver allows 256; 24 registers, 0 + 0 shared bytes (recorded 24, 0)
+PASS limits live flashnext_loop fn_loop_mixer: 256 threads launched, the driver allows 256; 16 registers, 0 + 0 shared bytes (recorded 16, 0)
+PASS limits live flashnext_loop fn_loop_swiglu: 256 threads launched, the driver allows 256; 23 registers, 0 + 0 shared bytes (recorded 23, 0)
+PASS limits live flashnext_loop fn_loop_widen: 256 threads launched, the driver allows 256; 10 registers, 0 + 0 shared bytes (recorded 10, 0)
+(filtered) SUMMARY 49 kernels: 49 pass gates 1-4, 0 fail, 0 known findings; 0 controls: 0 red as planted, 0 missed; 1 limit problems; gates 99928 ms, limits 12 ms
+FAIL kernel-contract: 0 gate failures, 0 controls missed, 1 limit problems
+FAIL kernel-contract: TestFailed
+rc=1
